@@ -385,7 +385,12 @@ export function Catalogo({
                       atraso={(i % 3) * 40}
                       className="h-full [&>article]:h-full"
                     >
-                      <CardImovel imovel={imovel} prioridade={i === 0} nivelTitulo="h2" />
+                      <CardImovel
+                        imovel={imovel}
+                        prioridade={i === 0}
+                        nivelTitulo="h2"
+                        sizes="(min-width: 1400px) 320px, (min-width: 1024px) calc(45vw - 150px), (min-width: 640px) 46vw, calc(100vw - 40px)"
+                      />
                     </ScrollReveal>
                   ))}
                 </div>

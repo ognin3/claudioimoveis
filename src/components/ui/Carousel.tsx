@@ -17,12 +17,17 @@ export function Carousel({
   rotuloAcessivel,
   inicial = 0,
   focar = false,
+  vizinhos = 1,
+  miniaturas,
   className,
 }: {
   children: React.ReactNode[];
   rotuloAcessivel: string;
   inicial?: number;
   focar?: boolean;
+  /** Mantém o espaço de todas as fotos sem iniciar o download das distantes. */
+  vizinhos?: number;
+  miniaturas?: (string | null)[];
   className?: string;
 }) {
   const trilhaRef = useRef<HTMLUListElement>(null);
@@ -97,7 +102,19 @@ export function Carousel({
             className="w-full shrink-0 snap-center has-[button]:focus-within:outline-2 has-[button]:focus-within:-outline-offset-2"
             aria-label={`${i + 1} de ${total}`}
           >
-            {slide}
+            {Math.abs(i - indice) <= vizinhos ? (
+              slide
+            ) : (
+              <div
+                aria-hidden
+                className="size-full bg-contain bg-center bg-no-repeat"
+                style={
+                  miniaturas?.[i]?.startsWith("data:image/")
+                    ? { backgroundImage: `url("${miniaturas[i]}")` }
+                    : undefined
+                }
+              />
+            )}
           </li>
         ))}
       </ul>

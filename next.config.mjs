@@ -50,14 +50,13 @@ const nextConfig = {
   images: {
     // AVIF primeiro: os renders dos books e as fotos da Cury sao pesados.
     formats: ["image/avif", "image/webp"],
-    // Fotografia imobiliaria perde muito detalhe abaixo de 75. Os cards e o hero
-    // usam 80; galerias e plantas ampliadas usam 90.
+    // Cartões e vitrine usam 75, galeria 80 e plantas 90. O zoom usa a URL do CDN.
     qualities: [75, 80, 90],
     loader: "custom",
     loaderFile: "./src/lib/sanity/image-loader.ts",
     remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
     // Larguras alinhadas aos breakpoints do catalogo, evita gerar variantes inuteis.
-    deviceSizes: [360, 480, 640, 828, 1080, 1280, 1440, 1920],
+    deviceSizes: [360, 416, 480, 640, 720, 828, 960, 1080, 1280, 1440, 1920],
     imageSizes: [64, 96, 128, 256, 384],
   },
 

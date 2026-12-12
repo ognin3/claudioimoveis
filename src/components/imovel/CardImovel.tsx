@@ -1,3 +1,4 @@
+import { fotoImovel } from "@/lib/sanity/fotos";
 import { Favorito } from "./Favorito";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,10 +12,12 @@ export function CardImovel({
   imovel,
   prioridade = false,
   nivelTitulo = "h3",
+  sizes = "(min-width: 1400px) 411px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, calc(100vw - 40px)",
 }: {
   imovel: TipoCard;
   /** Ligar apenas nos primeiros cards visiveis: eles costumam ser o LCP. */
   prioridade?: boolean;
+  sizes?: string;
   /** No catalogo o card vem logo depois do h1; em secoes, depois de um h2. */
   nivelTitulo?: "h2" | "h3";
 }) {
@@ -32,15 +35,15 @@ export function CardImovel({
     <article className="group border-noite-700/80 bg-noite-900 hover:border-ouro-400/45 relative flex h-full min-w-0 flex-col overflow-hidden rounded-[length:var(--radius-card)] border transition-colors">
       <div className="bg-noite-800 relative aspect-[1.64] overflow-hidden">
         <Image
-          src={imovel.capa.url}
+          src={fotoImovel(imovel.capa.url, "cartao")}
           alt={imovel.capa.alt ?? ""}
           fill
-          sizes="(min-width: 1280px) 640px, (min-width:640px) 72vw, 145vw"
+          sizes={sizes}
           placeholder={imovel.capa.lqip ? "blur" : "empty"}
           blurDataURL={imovel.capa.lqip ?? undefined}
           loading={prioridade ? "eager" : "lazy"}
           fetchPriority={prioridade ? "high" : undefined}
-          quality={80}
+          quality={75}
           className="motion-gallery-image object-cover"
         />
         <div className="absolute top-4 left-4">

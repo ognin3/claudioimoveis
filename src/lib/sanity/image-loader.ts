@@ -11,6 +11,7 @@ export default function sanityImageLoader({ src, width, quality }: ImageLoaderPr
   url.searchParams.set("w", String(width));
   url.searchParams.set("q", String(quality ?? 75));
   url.searchParams.set("auto", "format");
-  url.searchParams.set("fit", "max");
+  // Apenas as fotos de imóveis que pedem ampliação usam fit=clip.
+  if (!url.searchParams.has("fit")) url.searchParams.set("fit", "max");
   return url.toString();
 }

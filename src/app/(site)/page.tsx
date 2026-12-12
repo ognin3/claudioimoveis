@@ -1,3 +1,4 @@
+import { fotoImovel } from "@/lib/sanity/fotos";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata, Route } from "next";
@@ -181,11 +182,11 @@ export default async function Home() {
               >
                 {foto && (
                   <Image
-                    src={foto.url}
+                    src={fotoImovel(foto.url, "cartao")}
                     alt=""
                     fill
-                    sizes="(min-width: 768px) 34vw, 50vw"
-                    quality={80}
+                    sizes="(min-width: 1400px) 414px, (min-width: 768px) 30vw, 48vw"
+                    quality={75}
                     className="motion-gallery-image -z-20 object-cover"
                   />
                 )}

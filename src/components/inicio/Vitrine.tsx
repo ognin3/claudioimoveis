@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
+import { fotoImovel } from "@/lib/sanity/fotos";
 import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import type { ImagemSanity } from "@/types/imovel";
 
@@ -40,19 +41,33 @@ export function Vitrine({
     >
       <div className="paisagem" aria-hidden>
         {atual && (
-          <Image
-            key={atual.foto.url}
-            src={atual.foto.url}
-            alt=""
-            fill
-            sizes="(max-width: 640px) 740px, 100vw"
-            loading="eager"
-            fetchPriority="high"
-            quality={80}
-            placeholder={atual.foto.lqip ? "blur" : "empty"}
-            blurDataURL={atual.foto.lqip ?? undefined}
-            className="object-cover object-[68%_center] sm:object-[center_35%]"
-          />
+          <picture key={atual.foto.url} className="absolute inset-0">
+            <source
+              media="(max-width: 480px)"
+              sizes="480px"
+              srcSet={
+                getImageProps({
+                  src: fotoImovel(atual.foto.url, "celular"),
+                  alt: "",
+                  fill: true,
+                  sizes: "480px",
+                  quality: 75,
+                }).props.srcSet
+              }
+            />
+            <Image
+              src={fotoImovel(atual.foto.url, "vitrine")}
+              alt=""
+              fill
+              sizes="(max-width: 840px) 840px, 100vw"
+              loading="eager"
+              fetchPriority="high"
+              quality={75}
+              placeholder={atual.foto.lqip ? "blur" : "empty"}
+              blurDataURL={atual.foto.lqip ?? undefined}
+              className="object-cover object-[68%_center] sm:object-[center_35%]"
+            />
+          </picture>
         )}
       </div>
       {children}
