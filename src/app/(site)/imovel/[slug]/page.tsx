@@ -1,11 +1,13 @@
+import { WhatsAppFAB } from "@/components/layout/WhatsAppFAB";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Check, MapPin } from "lucide-react";
+import { Check, MapPin, ArrowLeft, ArrowRight } from "lucide-react";
 import { rotuloStatus } from "@/components/ui/Badge";
 import { LeadForm } from "@/components/conversao/LeadForm";
 import { MobileLeadCTA } from "@/components/conversao/MobileLeadCTA";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { Favorito } from "@/components/imovel/Favorito";
 import { CardImovel } from "@/components/imovel/CardImovel";
 import { GaleriaImovel } from "@/components/imovel/GaleriaImovel";
 import { PlantaAmpliavel } from "@/components/imovel/PlantaAmpliavel";
@@ -73,7 +75,7 @@ export default async function PaginaImovel({
   ].filter(Boolean) as Array<[string, string]>;
 
   return (
-    <article className="pb-20 lg:pb-0">
+    <article className="pb-20">
       <JsonLd
         dados={{
           "@context": "https://schema.org",
@@ -128,20 +130,47 @@ export default async function PaginaImovel({
           ],
         }}
       />
-      {/* Cabecalho */}
-      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
-        <div className="text-noite-400 flex flex-wrap items-center gap-2 font-sans text-xs font-semibold tracking-[0.1em] uppercase">
-          <span className="text-ouro-400">{rotuloStatus[imovel.status]}</span>
-          <span className="bg-noite-600 size-1 rounded-full" aria-hidden />
-          <span>{imovel.construtora.nome}</span>
+      <div className="container-site pt-7 sm:pt-9">
+        <nav
+          aria-label="Localização no site"
+          className="text-noite-300 mb-6 flex items-center gap-2 text-sm"
+        >
+          <Link
+            href="/imoveis"
+            className="hover:text-ouro-300 inline-flex items-center gap-2"
+          >
+            <ArrowLeft aria-hidden className="size-4" />
+            Imóveis
+          </Link>
+          <span className="text-noite-500" aria-hidden>
+            /
+          </span>
+          <Link href={`/imoveis/${imovel.regiao.slug}`} className="hover:text-ouro-300">
+            {imovel.regiao.nome}
+          </Link>
+        </nav>
+        <div className="flex items-end justify-between gap-5">
+          <div>
+            <p className="text-noite-300 text-xs font-semibold tracking-[0.1em] uppercase">
+              <span className="text-ouro-400">{rotuloStatus[imovel.status]}</span> ·{" "}
+              {imovel.construtora.nome}
+            </p>
+            <h1 className="mt-3 text-[length:var(--text-h1)] leading-tight font-normal">
+              {imovel.nome}
+            </h1>
+          </div>
+          <div className="flex shrink-0 items-center gap-4">
+            <Favorito nome={imovel.nome} slug={imovel.slug} />
+            <a
+              href="#condicoes"
+              className="motion-button bg-ouro-400 hover:bg-ouro-300 text-noite-950 hidden h-12 items-center gap-3 rounded-xl px-6 text-sm font-bold lg:flex"
+            >
+              Consultar condições <ArrowRight className="size-4" aria-hidden />
+            </a>
+          </div>
         </div>
-
-        <h1 className="text-noite-50 mt-4 text-[length:var(--text-h1)] font-semibold">
-          {imovel.nome}
-        </h1>
-
-        <p className="text-noite-400 mt-2 flex flex-wrap items-center gap-1.5">
-          <MapPin className="size-4 shrink-0" aria-hidden />
+        <p className="text-noite-300 mt-3 flex items-start gap-2 text-sm sm:text-base">
+          <MapPin className="text-ouro-400 mt-0.5 size-4 shrink-0" aria-hidden />
           {imovel.locais?.find((l) => l.tipo === "empreendimento")?.endereco ??
             imovel.locais?.[0]?.endereco ??
             imovel.regiao.nome}
@@ -149,7 +178,7 @@ export default async function PaginaImovel({
       </div>
 
       {/* Galeria */}
-      <div className="mx-auto mt-8 max-w-6xl px-4 sm:px-6">
+      <div className="container-site mt-7">
         <GaleriaImovel
           capa={imovel.capa}
           galeria={imovel.galeria ?? []}
@@ -160,9 +189,9 @@ export default async function PaginaImovel({
         </p>
       </div>
 
-      <div className="mx-auto mt-12 grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-3">
+      <div className="container-site mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_23rem] xl:gap-20">
         {/* Coluna de conteudo */}
-        <div className="order-last lg:order-first lg:col-span-2">
+        <div className="min-w-0">
           {imovel.descricao && imovel.descricao.length > 0 && (
             <section>
               <h2 className="text-noite-50 text-[length:var(--text-h3)] font-semibold">
@@ -280,11 +309,8 @@ export default async function PaginaImovel({
         </div>
 
         {/* Coluna de conversao — sticky no desktop */}
-        <aside
-          id="condicoes"
-          className="order-first scroll-mt-28 lg:order-last lg:col-span-1"
-        >
-          <div className="sticky top-24 space-y-4">
+        <aside id="condicoes" className="min-w-0">
+          <div className="top-24 space-y-4 [@media(min-width:64rem)_and_(min-height:65rem)]:sticky">
             <dl className="border-noite-800 bg-noite-900 space-y-2 rounded-[length:var(--radius-card)] border p-5 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-noite-500">Tipologias</dt>
@@ -323,7 +349,7 @@ export default async function PaginaImovel({
       </div>
 
       {imovel.relacionados.length > 0 && (
-        <section className="mx-auto mt-20 max-w-6xl px-4 sm:px-6">
+        <section className="container-site mt-20">
           <h2 className="text-noite-50 text-[length:var(--text-h3)] font-semibold">
             Outros imóveis em {imovel.regiao.nome}
           </h2>
@@ -335,16 +361,18 @@ export default async function PaginaImovel({
         </section>
       )}
 
-      <div className="mx-auto mt-16 max-w-6xl px-4 sm:px-6">
+      <div className="container-site mt-16">
         <Link
           href="/imoveis"
           className="text-ouro-400 hover:text-ouro-300 font-sans text-sm font-medium"
         >
-          ← Ver todos os imóveis
+          <ArrowLeft className="mr-1 inline size-4" aria-hidden /> Ver todos os imóveis
         </Link>
       </div>
 
-      <MobileLeadCTA />
+      <MobileLeadCTA>
+        <WhatsAppFAB />
+      </MobileLeadCTA>
     </article>
   );
 }

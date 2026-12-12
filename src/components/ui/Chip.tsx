@@ -62,12 +62,12 @@ export function ChipToggle({
       aria-pressed={ativo}
       className={cn(
         // h-11 (44px): e o controle mais tocado do catalogo no mobile.
-        "inline-flex h-11 items-center rounded-[length:var(--radius-pill)] px-4",
-        "font-sans text-sm font-medium whitespace-nowrap transition-colors",
+        "inline-flex h-11 items-center rounded-[length:var(--radius-pill)] px-3",
+        "text-left font-sans text-sm font-medium transition-colors",
         "ring-1 ring-inset",
         ativo
           ? "bg-ouro-400 ring-ouro-400 text-noite-950"
-          : "text-noite-300 ring-noite-700 hover:bg-noite-800 bg-noite-900",
+          : "text-noite-300 ring-noite-600 hover:bg-noite-800 bg-noite-900",
         className,
       )}
       {...props}

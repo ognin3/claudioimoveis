@@ -15,7 +15,7 @@ export function WhatsAppFAB() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar com o Cláudio no WhatsApp"
-      className="whatsapp-fab bg-whatsapp hover:bg-whatsapp-dark focus-visible:outline-whatsapp-dark fixed right-4 bottom-4 z-30 grid size-14 place-items-center rounded-full text-white shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 sm:right-6 sm:bottom-6"
+      className="whatsapp-fab bg-whatsapp hover:bg-whatsapp-dark focus-visible:outline-whatsapp-dark text-noite-950 relative grid size-14 shrink-0 place-items-center rounded-full shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <IconeWhatsApp className="size-7" />
     </a>

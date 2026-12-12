@@ -49,13 +49,14 @@ export default async function PaginaImoveis() {
 /** Espelha o layout real (sidebar + grade) para nao haver salto ao hidratar. */
 function EsqueletoCatalogo() {
   return (
-    <div className="mx-auto max-w-[88rem] px-4 py-8 sm:px-6">
-      <div className="bg-noite-800/70 h-4 w-32 animate-pulse rounded" />
-      <div className="mt-6 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+    <div className="container-site py-5 sm:py-8">
+      <div className="bg-noite-800/70 hidden h-4 w-32 animate-pulse rounded sm:block" />
+      <div className="bg-noite-800/70 h-11 w-3/4 animate-pulse rounded-lg sm:mt-7 sm:h-20" />
+      <div className="mt-4 sm:mt-7 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-7">
         <div className="border-noite-800 bg-noite-900 hidden h-[32rem] animate-pulse rounded-[length:var(--radius-card)] border lg:block" />
         <div>
-          <div className="bg-noite-800/70 h-8 w-72 animate-pulse rounded-lg" />
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="bg-noite-800/70 h-20 w-72 max-w-full animate-pulse rounded-lg sm:h-11" />
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 min-[87.5rem]:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <SkeletonCardImovel key={i} />
             ))}

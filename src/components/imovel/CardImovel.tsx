@@ -1,25 +1,12 @@
+import { Favorito } from "./Favorito";
 import Image from "next/image";
 import Link from "next/link";
-import { BedDouble, Camera, Car, MapPin, Ruler } from "lucide-react";
+import { ArrowUpRight, BedDouble, Camera, Car, MapPin, Ruler } from "lucide-react";
 import { BadgeStatus } from "@/components/ui/Badge";
 import { LeadCaptureButton } from "@/components/conversao/LeadCaptureButton";
 import { descreverQuartos } from "@/lib/utils";
 import type { CardImovel as TipoCard } from "@/types/imovel";
 
-/**
- * Card do catalogo e da home. Server Component — nao custa JS.
- *
- * Formato inspirado nos portais (ZAP, VivaReal), com uma diferenca deliberada:
- * onde eles poem o preco, aqui vai "Consulte condicoes". O site nao exibe valor
- * (decisao 3 do CLAUDE.md), entao aquele espaco vira gancho de conversa em vez
- * de ficar vazio.
- *
- * O CTA de WhatsApp fica DENTRO do card: no portal e o que mais converte, porque
- * quem ja se decidiu pela foto nao precisa abrir a pagina inteira para falar.
- *
- * `aspect-video` fixo + `blurDataURL` do LQIP: a altura e conhecida antes da
- * imagem chegar, entao a grade nao pula quando as fotos carregam (meta de CLS).
- */
 export function CardImovel({
   imovel,
   prioridade = false,
@@ -34,83 +21,76 @@ export function CardImovel({
   const Titulo = nivelTitulo;
   const area =
     imovel.areaMin && imovel.areaMax && imovel.areaMin !== imovel.areaMax
-      ? `${imovel.areaMin} a ${imovel.areaMax} m²`
+      ? `${imovel.areaMin.toLocaleString("pt-BR")} a ${imovel.areaMax.toLocaleString("pt-BR")} m²`
       : imovel.areaMin
-        ? `${imovel.areaMin} m²`
+        ? `${imovel.areaMin.toLocaleString("pt-BR")} m²`
         : null;
 
   const vagas = imovel.vagasMax ?? null;
 
   return (
-    <article className="motion-card group border-noite-800 bg-noite-900 hover:border-ouro-800/70 relative flex flex-col overflow-hidden rounded-[length:var(--radius-card)] border">
-      {/* A foto inteira e link: e o alvo natural de clique num catalogo. */}
-      <Link
-        href={`/imovel/${imovel.slug}`}
-        tabIndex={-1}
-        aria-hidden
-        className="relative block aspect-video overflow-hidden"
-      >
+    <article className="group border-noite-700/80 bg-noite-900 hover:border-ouro-400/45 relative flex h-full min-w-0 flex-col overflow-hidden rounded-[length:var(--radius-card)] border transition-colors">
+      <div className="bg-noite-800 relative aspect-[1.64] overflow-hidden">
         <Image
           src={imovel.capa.url}
-          alt=""
+          alt={imovel.capa.alt ?? ""}
           fill
-          sizes="(min-width: 1024px) 640px, (min-width: 640px) 80vw, 140vw"
+          sizes="(min-width: 1280px) 640px, (min-width:640px) 72vw, 145vw"
           placeholder={imovel.capa.lqip ? "blur" : "empty"}
           blurDataURL={imovel.capa.lqip ?? undefined}
           loading={prioridade ? "eager" : "lazy"}
           fetchPriority={prioridade ? "high" : undefined}
           quality={80}
-          className="motion-card-image object-cover"
+          className="motion-gallery-image object-cover"
         />
-
-        {/* "Lancamento" e o estado dominante do catalogo e virava ruido verde
-            em quase todos os cards. Os estados que informam prazo continuam. */}
-        {imovel.status !== "lancamento" && (
-          <div className="absolute top-3 left-3">
-            <BadgeStatus status={imovel.status} />
-          </div>
-        )}
-
+        <div className="absolute top-4 left-4">
+          <BadgeStatus status={imovel.status} />
+        </div>
         {imovel.totalFotos ? (
-          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-[length:var(--radius-pill)] bg-black/65 px-2.5 py-1 font-sans text-xs font-medium text-white backdrop-blur">
+          <span className="absolute right-4 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
             <Camera className="size-3.5" aria-hidden />
             {imovel.totalFotos}
           </span>
         ) : null}
-
-        {/* Nome da construtora sobre a foto, como os portais fazem com a imobiliaria. */}
-        <span className="absolute bottom-3 left-3 max-w-[65%] truncate rounded-[length:var(--radius-pill)] bg-black/65 px-3 py-1 font-sans text-xs font-medium text-white backdrop-blur">
-          {imovel.construtora.nome}
-        </span>
-      </Link>
-
-      <div className="flex flex-1 flex-col p-4">
-        <p className="text-noite-500 flex items-center gap-1.5 font-sans text-xs">
-          <MapPin className="size-3.5 shrink-0" aria-hidden />
-          <span className="truncate">{imovel.regiao.nome}</span>
+      </div>
+      <Favorito
+        slug={imovel.slug}
+        nome={imovel.nome}
+        className="absolute top-3 right-3 z-10"
+      />
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-noite-300 flex items-center gap-1.5 text-xs font-medium">
+          <MapPin className="text-ouro-400 size-4 shrink-0" aria-hidden />
+          <span>{imovel.regiao.nome}</span>
+          <span aria-hidden>·</span>
+          <span className="truncate">{imovel.construtora.nome}</span>
         </p>
-
-        <Titulo className="mt-1.5 text-lg leading-snug font-semibold">
-          {/* Link "esticado": o card inteiro fica clicavel sem aninhar <a> dentro de <a>. */}
+        <Titulo className="font-display mt-2 text-[1.45rem] leading-tight font-medium tracking-tight">
           <Link
             href={`/imovel/${imovel.slug}`}
-            className="focus-visible:outline-ouro-400 after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="group-hover:text-ouro-200 flex justify-between gap-2 after:absolute after:inset-0"
           >
             {imovel.nome}
+            <ArrowUpRight
+              className="text-ouro-400 mt-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden
+            />
           </Link>
         </Titulo>
-
         {imovel.chamada && (
-          <p className="text-noite-400 mt-1 line-clamp-2 text-sm">{imovel.chamada}</p>
+          <p className="text-noite-400 mt-2 line-clamp-2 text-sm leading-relaxed">
+            {imovel.chamada}
+          </p>
         )}
-
-        <dl className="text-noite-300 border-noite-800 mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t pt-3 font-sans text-sm">
+        <dl className="text-noite-200 mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 text-sm">
+          {imovel.quartos.length > 0 && (
+            <Spec
+              Icone={BedDouble}
+              rotulo="Quartos"
+              valor={descreverQuartos(imovel.quartos)}
+            />
+          )}
           {area && <Spec Icone={Ruler} rotulo="Área" valor={area} />}
-          <Spec
-            Icone={BedDouble}
-            rotulo="Quartos"
-            valor={descreverQuartos(imovel.quartos)}
-          />
           {vagas ? (
             <Spec
               Icone={Car}
@@ -119,24 +99,11 @@ export function CardImovel({
             />
           ) : null}
         </dl>
-
-        <div className="mt-auto pt-4">
-          <p className="font-display text-noite-50 text-lg font-semibold">
-            Consulte condições
-          </p>
-          <p className="text-noite-500 mt-0.5 font-sans text-xs">
-            Entrada facilitada · Minha Casa Minha Vida
-          </p>
-
-          {/* `relative z-10`: fica acima do link esticado, senao o clique cairia no card. */}
+        <div className="border-noite-700 mt-5 border-t pt-3">
           <LeadCaptureButton
-            imovel={{
-              id: imovel.id,
-              nome: imovel.nome,
-              bairro: imovel.regiao.nome,
-            }}
-            rotulo="Receber condições"
-            className="relative z-10 mt-3 w-full"
+            imovel={{ id: imovel.id, nome: imovel.nome, bairro: imovel.regiao.nome }}
+            rotulo="Consulte condições"
+            className="text-ouro-400 hover:text-ouro-200 relative z-10 w-full justify-between bg-transparent px-0 text-sm hover:bg-transparent"
           />
         </div>
       </div>

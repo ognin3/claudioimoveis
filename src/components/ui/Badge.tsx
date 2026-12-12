@@ -1,23 +1,11 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Selo de status do imovel. As tres cores vem dos tokens e sao as MESMAS no card,
- * no filtro e na pagina do imovel — status precisa ser reconhecivel de relance.
- * Ver globals.css: --color-status-*.
- */
-
 export type StatusImovel = "lancamento" | "obras" | "pronto";
 
 export const rotuloStatus: Record<StatusImovel, string> = {
   lancamento: "Lançamento",
   obras: "Em obras",
   pronto: "Pronto para morar",
-};
-
-const coresStatus: Record<StatusImovel, string> = {
-  lancamento: "bg-status-lancamento/10 text-status-lancamento ring-status-lancamento/20",
-  obras: "bg-status-obras/10 text-status-obras ring-status-obras/20",
-  pronto: "bg-status-pronto/10 text-status-pronto ring-status-pronto/20",
 };
 
 export function BadgeStatus({
@@ -30,12 +18,21 @@ export function BadgeStatus({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-[length:var(--radius-pill)] px-2.5 py-1",
-        "font-sans text-xs font-semibold ring-1 ring-inset",
-        coresStatus[status],
+        "bg-noite-950/85 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm",
         className,
       )}
     >
+      <span
+        aria-hidden
+        className={cn(
+          "size-1.5 rounded-full",
+          status === "pronto"
+            ? "bg-status-pronto"
+            : status === "obras"
+              ? "bg-status-obras"
+              : "bg-ouro-400",
+        )}
+      />
       {rotuloStatus[status]}
     </span>
   );

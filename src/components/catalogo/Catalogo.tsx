@@ -3,12 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronRight, Heart, SlidersHorizontal } from "lucide-react";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Chip, ChipToggle } from "@/components/ui/Chip";
 import { Select } from "@/components/ui/Select";
 import { Sheet } from "@/components/ui/Sheet";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { useFavoritos } from "@/components/imovel/Favorito";
 import { CardImovel } from "@/components/imovel/CardImovel";
 import { rotuloStatus, type StatusImovel } from "@/components/ui/Badge";
 import { linkWhatsApp } from "@/lib/whatsapp";
@@ -65,13 +66,21 @@ export function Catalogo({
   const [sheetAberto, setSheetAberto] = useState(false);
   const [visiveis, setVisiveis] = useState(POR_PAGINA);
 
+  const favoritos = useFavoritos();
+  const somenteFavoritos = params.get("favoritos") === "1";
+  const base = useMemo(
+    () => (somenteFavoritos ? imoveis.filter((i) => favoritos.has(i.slug)) : imoveis),
+    [somenteFavoritos, favoritos, imoveis],
+  );
   const resultados = useMemo(
-    () => ordenar(aplicarFiltros(imoveis, filtros), ordem),
-    [imoveis, filtros, ordem],
+    () => ordenar(aplicarFiltros(base, filtros), ordem),
+    [base, filtros, ordem],
   );
 
   function navegar(novos: Filtros, novaOrdem: Ordenacao = ordem) {
-    const qs = escreverFiltros(novos, novaOrdem);
+    const busca = new URLSearchParams(escreverFiltros(novos, novaOrdem));
+    if (somenteFavoritos) busca.set("favoritos", "1");
+    const qs = busca.toString();
     // `scroll: false`: mexer no filtro nao deve jogar a pessoa para o topo.
     router.replace(qs ? `/imoveis?${qs}` : "/imoveis", { scroll: false });
     setVisiveis(POR_PAGINA);
@@ -130,7 +139,7 @@ export function Catalogo({
         ))}
       </GrupoFiltro>
 
-      <GrupoFiltro titulo="Regiões mais procuradas">
+      <GrupoFiltro titulo="Regiões com mais imóveis">
         {regioesPopulares.map((r) => (
           <ChipToggle
             key={r.slug}
@@ -203,8 +212,11 @@ export function Catalogo({
   );
 
   return (
-    <div className="mx-auto max-w-[88rem] px-4 py-8 sm:px-6">
-      <nav aria-label="Você está em" className="text-noite-500 font-sans text-xs">
+    <div className="container-site pt-5 pb-20 sm:pt-8">
+      <nav
+        aria-label="Você está em"
+        className="text-noite-500 hidden font-sans text-xs sm:block"
+      >
         <ol className="flex items-center gap-1.5">
           <li>
             <Link href="/" className="hover:text-noite-300 transition-colors">
@@ -218,153 +230,182 @@ export function Catalogo({
         </ol>
       </nav>
 
-      <div className="mt-6 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
-        {/* ------------------------------------------------ Coluna de filtros */}
-        <aside className="hidden lg:block">
-          <div className="border-noite-800 bg-noite-900 sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-[length:var(--radius-card)] border px-5 py-1">
-            <div className="border-noite-800 flex items-center justify-between border-b py-4">
-              <p className="text-noite-50 font-sans text-sm font-semibold">Filtros</p>
-              {temFiltroAtivo(filtros) && (
+      <div className="border-noite-700 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-b pb-4 sm:mt-7 sm:pb-7">
+        <h1 className="titulo-secao">
+          {somenteFavoritos ? "Meus favoritos" : "Imóveis no Rio e região"}
+        </h1>
+        <Link
+          className={
+            somenteFavoritos ? "link-seta gap-2" : "link-seta gap-2 max-sm:hidden"
+          }
+          href={somenteFavoritos ? "/imoveis" : "/imoveis?favoritos=1"}
+        >
+          <Heart className="order-last" aria-hidden />
+          {somenteFavoritos ? "Ver todos os imóveis" : "Meus favoritos"}
+        </Link>
+      </div>
+      {somenteFavoritos && base.length === 0 ? (
+        <div className="py-20 text-center">
+          <Heart
+            aria-hidden
+            strokeWidth={1.3}
+            className="text-ouro-400 mx-auto mb-5 size-12"
+          />
+          <p className="font-display text-noite-50 text-2xl">
+            Nenhum imóvel salvo por aqui
+          </p>
+          <p className="mx-auto mt-3 max-w-sm">
+            Toque no coração de um imóvel para guardá-lo neste navegador e comparar
+            depois.
+          </p>
+          <Link href="/imoveis" className={buttonClasses("primary", "md", "mt-7")}>
+            Explorar imóveis
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-4 sm:mt-7 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-7">
+          {/* ------------------------------------------------ Coluna de filtros */}
+          <aside className="hidden lg:block">
+            <div className="border-noite-800 bg-noite-900 sticky top-24 max-h-[calc(100dvh-8rem)] [scrollbar-width:thin] [scrollbar-color:var(--color-noite-600)_transparent] overflow-y-auto rounded-2xl border px-4 py-1">
+              <div className="border-noite-800 flex items-center justify-between border-b py-4">
+                <p className="text-noite-50 font-sans text-sm font-semibold">Filtros</p>
+                {temFiltroAtivo(filtros) && (
+                  <button
+                    type="button"
+                    onClick={() => navegar(filtrosVazios)}
+                    className="text-ouro-400 hover:text-ouro-300 font-sans text-xs font-medium"
+                  >
+                    Limpar ({qtdFiltros})
+                  </button>
+                )}
+              </div>
+              {controles}
+            </div>
+          </aside>
+
+          {/* --------------------------------------------------- Resultados */}
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-noite-200 text-sm font-medium" role="status">
+                <strong className="text-noite-50 text-lg font-semibold tabular-nums">
+                  {resultados.length}
+                </strong>{" "}
+                {resultados.length === 1 ? "imóvel encontrado" : "imóveis encontrados"}
+              </p>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSheetAberto(true)}
+                  className="max-sm:gap-1.5 max-sm:px-3 lg:hidden"
+                >
+                  <SlidersHorizontal className="size-4" aria-hidden />
+                  Filtrar
+                  {qtdFiltros > 0 && (
+                    <span className="bg-ouro-400 text-noite-950 ml-1 grid size-5 place-items-center rounded-full text-xs font-semibold">
+                      {qtdFiltros}
+                    </span>
+                  )}
+                </Button>
+
+                <Select
+                  rotuloAcessivel="Ordenar imóveis"
+                  valor={ordem}
+                  onValorChange={(v) => navegar(filtros, v as Ordenacao)}
+                  opcoes={OPCOES_ORDEM}
+                  className="h-11 text-xs max-sm:px-3 sm:text-sm"
+                />
+              </div>
+            </div>
+
+            {temFiltroAtivo(filtros) && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {filtros.quartos.map((q) => (
+                  <Chip
+                    key={`q${q}`}
+                    onRemover={() =>
+                      navegar({ ...filtros, quartos: alternar(filtros.quartos, q) })
+                    }
+                  >
+                    {ROTULOS_QUARTOS.find((r) => r.valor === q)?.rotulo}
+                  </Chip>
+                ))}
+                {filtros.status.map((s) => (
+                  <Chip
+                    key={s}
+                    onRemover={() =>
+                      navegar({ ...filtros, status: alternar(filtros.status, s) })
+                    }
+                  >
+                    {rotuloStatus[s]}
+                  </Chip>
+                ))}
+                {filtros.regiao.map((slug) => (
+                  <Chip
+                    key={slug}
+                    onRemover={() =>
+                      navegar({ ...filtros, regiao: alternar(filtros.regiao, slug) })
+                    }
+                  >
+                    {regioes.find((r) => r.slug === slug)?.nome ?? slug}
+                  </Chip>
+                ))}
+                {filtros.construtora.map((slug) => (
+                  <Chip
+                    key={slug}
+                    onRemover={() =>
+                      navegar({
+                        ...filtros,
+                        construtora: alternar(filtros.construtora, slug),
+                      })
+                    }
+                  >
+                    {construtoras.find((c) => c.slug === slug)?.nome ?? slug}
+                  </Chip>
+                ))}
                 <button
                   type="button"
                   onClick={() => navegar(filtrosVazios)}
-                  className="text-ouro-400 hover:text-ouro-300 font-sans text-xs font-medium"
+                  className="text-ouro-400 hover:text-ouro-300 ml-1 font-sans text-sm font-medium underline underline-offset-2"
                 >
-                  Limpar ({qtdFiltros})
+                  Limpar filtros
                 </button>
-              )}
-            </div>
-            {controles}
-          </div>
-        </aside>
-
-        {/* --------------------------------------------------- Resultados */}
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-[length:var(--text-h3)] font-semibold">
-              {resultados.length}{" "}
-              {resultados.length === 1
-                ? "empreendimento disponível"
-                : "empreendimentos disponíveis"}
-              <span className="text-noite-400 font-sans text-base font-normal">
-                {" "}
-                no Rio de Janeiro e região
-              </span>
-            </h1>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSheetAberto(true)}
-                className="lg:hidden"
-              >
-                <SlidersHorizontal className="size-4" aria-hidden />
-                Filtrar
-                {qtdFiltros > 0 && (
-                  <span className="bg-ouro-400 text-noite-950 ml-1 grid size-5 place-items-center rounded-full text-xs font-semibold">
-                    {qtdFiltros}
-                  </span>
-                )}
-              </Button>
-
-              <Select
-                rotuloAcessivel="Ordenar imóveis"
-                valor={ordem}
-                onValorChange={(v) => navegar(filtros, v as Ordenacao)}
-                opcoes={OPCOES_ORDEM}
-                className="h-9 text-xs"
-              />
-            </div>
-          </div>
-
-          {temFiltroAtivo(filtros) && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {filtros.quartos.map((q) => (
-                <Chip
-                  key={`q${q}`}
-                  onRemover={() =>
-                    navegar({ ...filtros, quartos: alternar(filtros.quartos, q) })
-                  }
-                >
-                  {ROTULOS_QUARTOS.find((r) => r.valor === q)?.rotulo}
-                </Chip>
-              ))}
-              {filtros.status.map((s) => (
-                <Chip
-                  key={s}
-                  onRemover={() =>
-                    navegar({ ...filtros, status: alternar(filtros.status, s) })
-                  }
-                >
-                  {rotuloStatus[s]}
-                </Chip>
-              ))}
-              {filtros.regiao.map((slug) => (
-                <Chip
-                  key={slug}
-                  onRemover={() =>
-                    navegar({ ...filtros, regiao: alternar(filtros.regiao, slug) })
-                  }
-                >
-                  {regioes.find((r) => r.slug === slug)?.nome ?? slug}
-                </Chip>
-              ))}
-              {filtros.construtora.map((slug) => (
-                <Chip
-                  key={slug}
-                  onRemover={() =>
-                    navegar({
-                      ...filtros,
-                      construtora: alternar(filtros.construtora, slug),
-                    })
-                  }
-                >
-                  {construtoras.find((c) => c.slug === slug)?.nome ?? slug}
-                </Chip>
-              ))}
-              <button
-                type="button"
-                onClick={() => navegar(filtrosVazios)}
-                className="text-ouro-400 hover:text-ouro-300 ml-1 font-sans text-sm font-medium underline underline-offset-2"
-              >
-                Limpar filtros
-              </button>
-            </div>
-          )}
-
-          {resultados.length === 0 ? (
-            <VazioSemResultado onLimpar={() => navegar(filtrosVazios)} />
-          ) : (
-            <>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {resultados.slice(0, visiveis).map((imovel, i) => (
-                  <ScrollReveal
-                    key={imovel.id}
-                    atraso={(i % 3) * 40}
-                    className="h-full [&>article]:h-full"
-                  >
-                    <CardImovel imovel={imovel} prioridade={i === 0} nivelTitulo="h2" />
-                  </ScrollReveal>
-                ))}
               </div>
+            )}
 
-              {resultados.length > visiveis && (
-                <div className="mt-10 flex justify-center">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    onClick={() => setVisiveis((v) => v + POR_PAGINA)}
-                  >
-                    Carregar mais ({resultados.length - visiveis} restantes)
-                  </Button>
+            {resultados.length === 0 ? (
+              <VazioSemResultado onLimpar={() => navegar(filtrosVazios)} />
+            ) : (
+              <>
+                <div className="mt-6 grid gap-5 sm:grid-cols-2 min-[87.5rem]:grid-cols-3">
+                  {resultados.slice(0, visiveis).map((imovel, i) => (
+                    <ScrollReveal
+                      key={imovel.id}
+                      atraso={(i % 3) * 40}
+                      className="h-full [&>article]:h-full"
+                    >
+                      <CardImovel imovel={imovel} prioridade={i === 0} nivelTitulo="h2" />
+                    </ScrollReveal>
+                  ))}
                 </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
 
+                {resultados.length > visiveis && (
+                  <div className="mt-10 flex justify-center">
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      onClick={() => setVisiveis((v) => v + POR_PAGINA)}
+                    >
+                      Carregar mais ({resultados.length - visiveis} restantes)
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
       <Sheet
         open={sheetAberto}
         onOpenChange={setSheetAberto}

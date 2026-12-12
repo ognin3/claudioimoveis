@@ -15,14 +15,14 @@
 
 @theme {
   /* Neutros quentes — do fundo da pagina (950) ao texto de titulo (50). */
-  --color-noite-950: #0c0b0a;
-  --color-noite-900: #141311;
-  --color-noite-800: #1c1a18;
-  --color-noite-700: #26231f;
-  --color-noite-600: #35312c;
-  --color-noite-500: #8c8377; /* texto apagado — ja passa AA sobre 950 */
-  --color-noite-400: #a89f92; /* texto secundario */
-  --color-noite-300: #b8b0a4;
+  --color-noite-950: #101110;
+  --color-noite-900: #191a18;
+  --color-noite-800: #252623;
+  --color-noite-700: #353632;
+  --color-noite-600: #575850;
+  --color-noite-500: #aaa79e; /* texto apagado — ja passa AA sobre 950 */
+  --color-noite-400: #b9b6ac; /* texto secundario */
+  --color-noite-300: #ccc9bf;
   --color-noite-200: #d8d2c8;
   --color-noite-100: #efebe4;
   --color-noite-50: #faf8f5;
@@ -34,8 +34,8 @@
   --color-ouro-700: #6b5417;
   --color-ouro-600: #937424;
   --color-ouro-500: #c39a3a;
-  --color-ouro-400: #dfb85c;
-  --color-ouro-300: #ecd08a;
+  --color-ouro-400: #eac17e;
+  --color-ouro-300: #f6d699;
   --color-ouro-200: #f4e3b6;
   --color-ouro-100: #faf1dc;
 
@@ -85,13 +85,6 @@
   --distance-medium: 12px;
   --scale-large: 0.96;
 
-  /* Learn-more hover — receita do transitions.dev/24-learn-more-hover. */
-  --learn-shift: 2px;
-  --learn-spread: 8deg;
-  --learn-in: 350ms;
-  --learn-out: 350ms;
-  --learn-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   /* Accordion — receita baseada no transitions.dev/21-accordion. */
   --acc-dur: 300ms;
   --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -134,6 +127,17 @@
     scroll-behavior: smooth;
   }
 
+  button,
+  summary {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  ::selection {
+    background: var(--color-ouro-300);
+    color: var(--color-noite-950);
+  }
   body {
     background-color: var(--color-noite-950);
     color: var(--color-noite-300);
@@ -185,78 +189,283 @@
   animation: header-in var(--duration-very-slow) var(--ease-smooth-out) backwards;
 }
 
-.motion-hero-ambient {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-ouro-500) 18%, transparent),
-    transparent 68%
-  );
-  animation: ambient-drift 8s var(--ease-smooth-out) infinite alternate;
+@layer components {
+  .container-site {
+    width: min(88%, 80rem);
+    margin-inline: auto;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--color-ouro-400);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    letter-spacing: 0.19em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    height: 1px;
+    width: 2.4rem;
+    background: currentColor;
+  }
+  .titulo-secao {
+    font-size: clamp(2rem, 3.25vw, 3rem);
+    font-weight: 430;
+    line-height: 1.12;
+    letter-spacing: -0.023em;
+  }
+  .link-seta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--color-ouro-400);
+  }
+  .link-seta svg {
+    width: 1.15rem;
+    margin-left: 0.65rem;
+    transition: transform 0.25s var(--ease-smooth-out);
+  }
+  .link-seta:hover {
+    color: var(--color-ouro-200);
+  }
+  .link-seta:hover svg {
+    transform: translateX(4px);
+  }
+  .abertura {
+    padding-top: clamp(8rem, 10.8vw, 11rem);
+  }
+  .paisagem {
+    position: absolute;
+    inset: 0 0 2.6rem;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--color-noite-900);
+  }
+  .paisagem::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgb(12 13 13 / 0.85),
+        transparent 32%,
+        transparent 55%,
+        rgb(12 13 13 / 0.54) 77%,
+        var(--color-noite-950)
+      ),
+      linear-gradient(
+        90deg,
+        rgb(10 12 12 / 0.93),
+        rgb(10 12 12 / 0.76) 30%,
+        rgb(10 12 12 / 0.13) 64%,
+        transparent
+      );
+  }
+  .paisagem img {
+    animation: entrada-foto 0.65s ease-out;
+  }
+  .titulo-capa {
+    font-size: clamp(3.75rem, 6.22vw, 6.6rem);
+    font-weight: 410;
+    line-height: 1.01;
+    letter-spacing: -0.012em;
+  }
+  .titulo-capa em {
+    font-weight: 380;
+  }
+  .controle-foto {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: white;
+    border: 1px solid rgb(255 255 255 / 0.44);
+    background: rgb(10 12 12 / 0.15);
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .controle-foto:hover {
+    color: var(--color-noite-950);
+    border-color: var(--color-ouro-300);
+    background: var(--color-ouro-300);
+  }
+  .controle-foto svg {
+    width: 1.18rem;
+    stroke-width: 1.65;
+  }
+  .busca {
+    margin-top: 1.8rem;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1.06fr 1fr 1.1fr auto;
+    gap: 1.75rem;
+    padding: 1.1rem 1.3rem;
+    border: 1px solid rgb(255 244 219 / 0.18);
+    border-radius: 1.15rem;
+    background: rgb(31 31 29 / 0.93);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 12px 38px -18px rgb(0 0 0 / 0.7);
+  }
+  .campo-busca + .campo-busca::before {
+    content: "";
+    background: rgb(255 255 255 / 0.15);
+    position: absolute;
+    top: 12%;
+    bottom: 12%;
+    width: 1px;
+    left: -0.875rem;
+  }
+  .campo-busca {
+    grid-template-rows: 1.35rem 1.35rem;
+    cursor: pointer;
+  }
+  .campo-busca select {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    padding: 1.55rem 2.25rem 0 2.75rem;
+  }
+  @media (min-width: 64rem) {
+    .campo-busca select {
+      padding-inline: 3.75rem 3rem;
+    }
+  }
+  .campo-busca:has(select:focus-visible) {
+    outline: 2px solid var(--color-ouro-400);
+  }
+  .campo-busca option {
+    background: var(--color-noite-900);
+    color: var(--color-noite-100);
+  }
+  @media (max-width: 76rem) {
+    .container-site {
+      width: 92%;
+    }
+    .busca {
+      gap: 0.85rem;
+      padding: 0.9rem;
+    }
+    .campo-busca + .campo-busca::before {
+      left: -0.425rem;
+    }
+  }
+  @media (max-width: 68rem) {
+    .busca {
+      grid-template-columns: 1fr 1fr;
+    }
+    .campo-busca:nth-child(3)::before {
+      display: none;
+    }
+    .paisagem {
+      bottom: 6rem;
+    }
+    .paisagem::after {
+      background:
+        linear-gradient(
+          180deg,
+          rgb(12 13 13 / 0.72),
+          transparent 23%,
+          rgb(12 13 13 / 0.3) 58%,
+          var(--color-noite-950) 94%
+        ),
+        linear-gradient(90deg, rgb(10 12 12 / 0.8), rgb(10 12 12 / 0.62) 43%, transparent);
+    }
+  }
+  @media (width < 40rem) {
+    .container-site {
+      width: calc(100% - 2.5rem);
+    }
+    .abertura {
+      padding-top: 7.2rem;
+    }
+    .titulo-capa {
+      font-size: clamp(2.25rem, 12vw, 4.25rem);
+      line-height: 1.04;
+    }
+    .titulo-secao {
+      font-size: clamp(1.5rem, 6.4vw, 2.2rem);
+    }
+    .eyebrow {
+      font-size: 0.63rem;
+      letter-spacing: 0.17em;
+      gap: 0.65rem;
+    }
+    .eyebrow::before {
+      width: 1.7rem;
+    }
+    .link-seta {
+      font-size: 0.8rem;
+    }
+    .link-seta svg {
+      margin-left: 0.4rem;
+      width: 1rem;
+    }
+    .paisagem {
+      bottom: 9.5rem;
+    }
+    .paisagem::after {
+      background:
+        linear-gradient(
+          180deg,
+          rgb(10 12 12 / 0.75),
+          rgb(10 12 12 / 0.18) 32%,
+          rgb(10 12 12 / 0.33) 50%,
+          var(--color-noite-950) 98%
+        ),
+        linear-gradient(
+          90deg,
+          rgb(10 12 12 / 0.8),
+          rgb(10 12 12 / 0.47) 70%,
+          rgb(10 12 12 / 0.02)
+        );
+    }
+    .busca {
+      margin-top: 1.25rem;
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0.25rem 1rem 1rem;
+      gap: 0;
+    }
+    .campo-busca {
+      padding: 0.5rem 0;
+      grid-template-rows: 1.2rem 1.2rem;
+      row-gap: 0.1rem;
+    }
+    .campo-busca + .campo-busca {
+      border-top: 1px solid rgb(255 255 255 / 0.12);
+      border-radius: 0;
+    }
+    .campo-busca + .campo-busca::before {
+      display: none;
+    }
+    .campo-busca select {
+      padding: 1.35rem 1.6rem 0 2rem;
+      font-size: 0.81rem;
+    }
+    .busca button {
+      margin-top: 0.5rem;
+    }
+  }
 }
-
+/* A área clicável do campo inclui rótulo e ícones. */
+.campo-busca select {
+  outline: none;
+}
 .motion-hero-item {
-  animation: hero-copy-in 700ms var(--ease-smooth-out) backwards;
+  animation: hero-copy-in 550ms var(--ease-smooth-out) backwards;
 }
-
-/*
- * O progresso do scroll transforma o hero numa abertura cinematografica:
- * a foto avanca devagar, a copy recua e o filete dourado registra a passagem.
- * Sem suporte a Scroll-driven Animations, tudo permanece no estado estatico.
- */
-.hero-scroll-media {
-  transform-origin: 62% 50%;
-}
-
-.hero-scroll-progress {
-  transform: scaleX(0);
-}
-
-@supports (animation-timeline: scroll()) {
-  .hero-scroll-media {
-    animation: hero-media-scroll linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 90vh;
-    will-change: transform;
+@keyframes entrada-foto {
+  from {
+    transform: scale(1.02);
   }
-
-  .hero-scroll-content {
-    animation: hero-content-scroll linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 72vh;
-    will-change: transform, opacity;
-  }
-
-  .hero-scroll-shade {
-    animation: hero-shade-scroll linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 72vh;
-  }
-
-  .hero-scroll-progress {
-    animation: hero-progress-scroll linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 72vh;
-  }
-}
-
-.motion-delay-1 {
-  animation-delay: 80ms;
-}
-
-.motion-delay-2 {
-  animation-delay: 160ms;
-}
-
-.motion-delay-3 {
-  animation-delay: 240ms;
-}
-
-.motion-delay-4 {
-  animation-delay: 320ms;
-}
-
-.motion-delay-5 {
-  animation-delay: 400ms;
 }
 
 .motion-reveal {
@@ -366,47 +575,10 @@
   transform: scale(0.98);
 }
 
-/* Receita literal do transitions.dev/24-learn-more-hover. */
-.t-learn-chevron {
-  display: inline-flex;
-  transform: translateX(0);
-  transition: transform var(--learn-out) var(--learn-ease);
-}
-.t-learn-arm {
-  transform-box: view-box;
-  transform-origin: 10px 8px;
-  vector-effect: non-scaling-stroke;
-  transition: transform var(--learn-out) var(--learn-ease);
-}
-.t-learn:hover .t-learn-chevron {
-  transform: translateX(var(--learn-shift));
-  transition-duration: var(--learn-in);
-}
-.t-learn:hover .t-learn-arm {
-  transition-duration: var(--learn-in);
-}
-.t-learn:hover .t-learn-arm-top {
-  transform: rotate(var(--learn-spread));
-}
-.t-learn:hover .t-learn-arm-bot {
-  transform: rotate(calc(var(--learn-spread) * -1));
-}
-
 @keyframes header-in {
   from {
     opacity: 0;
     transform: translateY(-8px);
-  }
-}
-
-@keyframes ambient-drift {
-  from {
-    opacity: 0.35;
-    transform: translate3d(-2%, 0, 0) scale(0.96);
-  }
-  to {
-    opacity: 0.6;
-    transform: translate3d(4%, -3%, 0) scale(1.05);
   }
 }
 
@@ -418,31 +590,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes hero-media-scroll {
-  to {
-    transform: translate3d(0, 4%, 0) scale(1.09);
-  }
-}
-
-@keyframes hero-content-scroll {
-  to {
-    opacity: 0.18;
-    transform: translate3d(0, -30px, 0) scale(0.985);
-  }
-}
-
-@keyframes hero-shade-scroll {
-  to {
-    opacity: 0.78;
-  }
-}
-
-@keyframes hero-progress-scroll {
-  to {
-    transform: scaleX(1);
   }
 }
 
@@ -484,11 +631,11 @@
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(var(--scale-large));
+    transform: translateY(6px) scale(var(--scale-large));
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -559,19 +706,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .t-learn-chevron,
-  .t-learn-arm {
-    transition: none !important;
-  }
-
-  .hero-scroll-media,
-  .hero-scroll-content,
-  .hero-scroll-shade,
-  .hero-scroll-progress {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

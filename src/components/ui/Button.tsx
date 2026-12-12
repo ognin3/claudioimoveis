@@ -13,7 +13,7 @@ export type ButtonVariant = "primary" | "accent" | "whatsapp" | "outline" | "gho
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[length:var(--radius-pill)] " +
+  "inline-flex items-center justify-center gap-2 rounded-xl " +
   "font-sans font-semibold whitespace-nowrap motion-button " +
   "disabled:pointer-events-none disabled:opacity-50 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -27,7 +27,7 @@ const variants: Record<ButtonVariant, string> = {
   accent:
     "border border-ouro-500/60 bg-ouro-950/40 text-ouro-200 hover:border-ouro-400 hover:bg-ouro-900/50 focus-visible:outline-ouro-400",
   whatsapp:
-    "bg-whatsapp text-noite-950 hover:bg-whatsapp-dark hover:text-white focus-visible:outline-whatsapp",
+    "bg-whatsapp text-noite-950 hover:bg-whatsapp-dark focus-visible:outline-whatsapp",
   outline:
     "border border-noite-700 bg-transparent text-noite-200 hover:border-noite-600 hover:bg-noite-800 focus-visible:outline-ouro-400",
   ghost:
@@ -35,7 +35,7 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 px-4 text-sm",
+  sm: "h-11 px-4 text-sm",
   md: "h-11 px-6 text-[0.9375rem]",
   lg: "h-13 px-8 text-base",
 };

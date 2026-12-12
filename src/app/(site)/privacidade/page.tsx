@@ -29,6 +29,7 @@ export default function PaginaPrivacidade() {
         </section>
         <section>
           <h2 className="text-noite-50 text-lg font-semibold">Armazenamento e operadores</h2>
+          <p className="mt-2">Ao marcar um favorito, o site salva o identificador público do imóvel neste navegador. Você pode remover a seleção pelo coração do imóvel ou limpar os dados do site no navegador.</p>
           <p className="mt-2">Os cadastros são gravados como documentos privados de rascunho no Sanity, acessíveis com autenticação. Se a integração de e-mail estiver configurada, o Resend processa nome, contato, imóvel e página de origem para notificar o corretor. Ao continuar no WhatsApp, você passa a usar esse serviço e suas regras de privacidade. O site não comprova entrega ou leitura da mensagem no WhatsApp.</p>
           <p className="mt-2">Para proteger o formulário contra abuso, há limites de envio com um identificador derivado do IP por HMAC e registros com expiração. Essa proteção é independente da escolha de marketing. A infraestrutura de hospedagem também processa informações técnicas das requisições.</p>
         </section>

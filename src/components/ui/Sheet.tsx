@@ -34,6 +34,7 @@ export function Sheet({
         <Dialog.Overlay className="motion-overlay-enter fixed inset-0 z-50 bg-black/70" />
 
         <Dialog.Content
+          aria-describedby={undefined}
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col",
             "bg-noite-950 rounded-t-[length:var(--radius-card)] shadow-[var(--shadow-lift)]",

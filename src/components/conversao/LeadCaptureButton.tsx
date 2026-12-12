@@ -42,8 +42,8 @@ export function LeadCaptureButton({
         descricao="Informe seus dados para o Cláudio verificar disponibilidade, entrada e financiamento."
         className="max-w-xl"
       >
-        <div className="p-3 sm:p-5">
-          <LeadForm compacto imovel={imovel} className="border-noite-700" />
+        <div className="p-1">
+          <LeadForm compacto imovel={imovel} className="border-noite-700 sm:p-8" />
         </div>
       </Modal>
     </>
