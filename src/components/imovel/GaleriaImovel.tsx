@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Images, Maximize2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { Carousel } from "@/components/ui/Carousel";
 import { Modal } from "@/components/ui/Modal";
@@ -8,7 +10,7 @@ import type { ImagemSanity } from "@/types/imovel";
 
 /**
  * Galeria do imovel: carrossel no topo, com lightbox ao clicar.
- * A primeira imagem e o LCP da pagina — por isso `priority` nela e so nela.
+ * A primeira imagem e o LCP da pagina — por isso prioridade alta nela e so nela.
  */
 export function GaleriaImovel({
   capa,
@@ -30,54 +32,107 @@ export function GaleriaImovel({
   );
   const [ampliada, setAmpliada] = useState<number | null>(null);
 
+  const mosaico = imagens.length >= 3;
+
   return (
     <>
-      <Carousel
-        rotuloAcessivel={`Fotos do ${nome}`}
-        className="overflow-hidden rounded-[length:var(--radius-card)]"
+      <div
+        className={cn(
+          "overflow-hidden rounded-2xl",
+          mosaico && "md:grid md:grid-cols-[2fr_1fr] md:gap-2",
+        )}
       >
-        {imagens.map((img, i) => (
-          <button
-            key={img.url}
-            type="button"
-            onClick={() => setAmpliada(i)}
-            aria-label={`Ampliar imagem ${i + 1} de ${imagens.length}`}
-            className="group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden"
-          >
-            <Image
-              src={img.url}
-              alt={img.alt ?? `${nome} — imagem ${i + 1}`}
-              fill
-              sizes="(min-width: 1024px) 1152px, 100vw"
-              quality={90}
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : undefined}
-              placeholder={img.lqip ? "blur" : "empty"}
-              blurDataURL={img.lqip ?? undefined}
-              className="motion-gallery-image object-cover"
-            />
-          </button>
-        ))}
-      </Carousel>
+        <Carousel rotuloAcessivel={`Fotos do ${nome}`} className="min-w-0">
+          {imagens.map((img, i) => (
+            <button
+              key={img.url}
+              type="button"
+              onClick={() => setAmpliada(i)}
+              aria-label={`Ampliar imagem ${i + 1} de ${imagens.length}`}
+              className={cn(
+                "group relative block aspect-[5/4] w-full cursor-zoom-in overflow-hidden sm:aspect-[16/10]",
+                mosaico ? "md:aspect-[1.78]" : "md:aspect-[2.35]",
+              )}
+            >
+              <Image
+                src={img.url}
+                alt={img.alt ?? `${nome} — imagem ${i + 1}`}
+                fill
+                sizes={mosaico ? "(min-width: 768px) 62vw, 100vw" : "100vw"}
+                quality={90}
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : undefined}
+                placeholder={img.lqip ? "blur" : "empty"}
+                blurDataURL={img.lqip ?? undefined}
+                className="motion-gallery-image object-cover"
+              />
+              <Maximize2
+                className="absolute top-4 right-4 size-9 rounded-full bg-black/65 p-2.5 text-white"
+                aria-hidden
+              />
+            </button>
+          ))}
+        </Carousel>
+        {mosaico && (
+          <div className="hidden grid-rows-2 gap-2 md:grid">
+            {imagens.slice(1, 3).map((img, i) => (
+              <button
+                key={img.url}
+                type="button"
+                onClick={() => setAmpliada(i + 1)}
+                aria-label={
+                  i === 1 ? `Ver ${imagens.length} fotos` : "Ampliar segunda foto"
+                }
+                className="group relative cursor-zoom-in overflow-hidden focus-visible:-outline-offset-4"
+              >
+                <Image
+                  src={img.url}
+                  alt={img.alt ?? ""}
+                  fill
+                  sizes="(min-width: 768px) 32vw, 1px"
+                  quality={80}
+                  className="motion-gallery-image object-cover"
+                />
+                {i === 1 && (
+                  <span className="bg-noite-950/85 absolute right-4 bottom-4 flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-white backdrop-blur">
+                    <Images className="size-4" aria-hidden /> Ver {imagens.length} fotos
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <Modal
         open={ampliada !== null}
-        onOpenChange={(aberto) => !aberto && setAmpliada(null)}
-        titulo={`${nome} — imagem ampliada`}
+        onOpenChange={(aberto) => {
+          if (!aberto) setAmpliada(null);
+        }}
+        titulo={`${nome} — galeria de fotos`}
         tituloOculto
-        className="max-w-5xl bg-transparent shadow-none"
+        className="max-w-6xl"
       >
         {ampliada !== null && (
-          <div className="bg-noite-950 relative aspect-[16/10] w-full overflow-hidden rounded-[length:var(--radius-card)]">
-            <Image
-              src={imagens[ampliada].url}
-              alt={imagens[ampliada].alt ?? nome}
-              fill
-              sizes="100vw"
-              quality={90}
-              className="object-contain"
-            />
-          </div>
+          <Carousel
+            rotuloAcessivel={`Fotos ampliadas de ${nome}`}
+            inicial={ampliada}
+            focar
+          >
+            {imagens.map((img, i) => (
+              <div key={img.url} className="bg-noite-950 relative h-[min(82dvh,54rem)]">
+                <Image
+                  src={img.url}
+                  alt={img.alt ?? `${nome} — imagem ${i + 1}`}
+                  fill
+                  sizes="(min-width:1152px) 1152px, 100vw"
+                  quality={90}
+                  loading={i === ampliada ? "eager" : "lazy"}
+                  className="object-contain"
+                />
+              </div>
+            ))}
+          </Carousel>
         )}
       </Modal>
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react";
 import { cadastrarLead, type EstadoLead } from "@/app/(site)/actions/lead";
@@ -25,6 +25,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
   const [telefone, setTelefone] = useState("");
   const [marketing, setMarketing] = useState(false);
   const router = useRouter();
+  const empresaId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const iniciadoEmRef = useRef<HTMLInputElement>(null);
   const redirecionou = useRef(false);
@@ -84,15 +85,14 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
       )}
       noValidate
     >
-      <div className={compacto ? "" : "max-w-xl"}>
-        <p className="font-display text-noite-50 text-xl font-semibold">
+      <div className={compacto ? "pr-6" : "max-w-xl"}>
+        <p className="font-display text-noite-50 text-2xl leading-tight font-medium">
           {imovel
-            ? "Receba as condições deste imóvel"
-            : "Descubra quanto cabe no seu bolso"}
+            ? imovel.nome
+            : "Solicite uma simulação"}
         </p>
         <p className="text-noite-400 mt-2 text-sm leading-relaxed">
-          O Cláudio verifica disponibilidade, entrada e possibilidade de subsídio. Sem
-          compromisso.
+          O Cláudio confere disponibilidade, entrada e subsídio e responde pelo WhatsApp.
         </p>
       </div>
 
@@ -128,8 +128,8 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
 
       {/* Honeypot: fora da tela, mas nao type=hidden para bots preencherem. */}
       <div className="absolute -left-[10000px]" aria-hidden>
-        <label htmlFor="empresa">Empresa</label>
-        <input id="empresa" name="empresa" tabIndex={-1} autoComplete="off" />
+        <label htmlFor={empresaId}>Empresa</label>
+        <input id={empresaId} name="empresa" tabIndex={-1} autoComplete="off" />
       </div>
 
       <input ref={iniciadoEmRef} type="hidden" name="iniciadoEm" />
@@ -186,7 +186,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
       <button
         type="submit"
         disabled={pending}
-        className={buttonClasses("primary", "lg", "mt-5 w-full")}
+        className={buttonClasses("primary", "lg", "mt-5 w-full px-3 text-sm")}
       >
         {pending ? (
           <>
@@ -195,7 +195,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
           </>
         ) : (
           <>
-            Quero receber as condições
+            Receber condições
             <ArrowRight className="size-4" aria-hidden />
           </>
         )}
@@ -203,7 +203,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
 
       <p className="text-noite-500 mt-3 flex items-center justify-center gap-1.5 text-center font-sans text-xs">
         <CheckCircle2 className="text-ouro-400 size-3.5" aria-hidden />
-        Contato protegido; marketing só com sua autorização.
+        Seus dados são protegidos.
       </p>
     </form>
   );

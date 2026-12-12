@@ -1,11 +1,10 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { WhatsAppFAB } from "@/components/layout/WhatsAppFAB";
 import { MetaPixel } from "@/components/conversao/MetaPixel";
 
 /**
  * Layout do site publico. Existe como route group `(site)` para que o Studio
- * (/studio) NAO herde cabecalho, rodape e botao flutuante — la e painel, nao site.
+ * (/studio) NAO herde cabecalho, rodape e atalhos de atendimento — la e painel, nao site.
  */
 export default function LayoutSite({ children }: { children: React.ReactNode }) {
   return (
@@ -15,7 +14,6 @@ export default function LayoutSite({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <Footer />
-      <WhatsAppFAB />
       <MetaPixel />
     </>
   );

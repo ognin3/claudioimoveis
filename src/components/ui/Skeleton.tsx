@@ -19,7 +19,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function SkeletonCardImovel() {
   return (
     <div className="bg-noite-900 overflow-hidden rounded-[length:var(--radius-card)] shadow-[var(--shadow-card)]">
-      <Skeleton className="aspect-[4/3] rounded-none" />
+      <Skeleton className="aspect-[1.64] rounded-none" />
       <div className="flex flex-col gap-3 p-4">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-5 w-3/4" />

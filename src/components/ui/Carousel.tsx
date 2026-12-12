@@ -15,36 +15,51 @@ import { cn } from "@/lib/utils";
 export function Carousel({
   children,
   rotuloAcessivel,
+  inicial = 0,
+  focar = false,
   className,
 }: {
   children: React.ReactNode[];
   rotuloAcessivel: string;
+  inicial?: number;
+  focar?: boolean;
   className?: string;
 }) {
   const trilhaRef = useRef<HTMLUListElement>(null);
-  const [indice, setIndice] = useState(0);
+  const [indice, setIndice] = useState(inicial);
   const total = children.length;
+
+  const iniciar = useCallback(
+    (trilha: HTMLUListElement | null) => {
+      trilhaRef.current = trilha;
+      if (focar) trilha?.focus({ preventScroll: true });
+      if (trilha && inicial > 0) {
+        trilha.scrollTo({ left: inicial * trilha.clientWidth, behavior: "instant" });
+      }
+    },
+    [inicial, focar],
+  );
 
   const irPara = useCallback((alvo: number) => {
     const trilha = trilhaRef.current;
     if (!trilha) return;
     const slide = trilha.children[alvo] as HTMLElement | undefined;
     if (!slide) return;
-    // Atualiza o indicador na hora, sem esperar o scroll suave terminar: o dot
-    // acender junto com o clique da a sensacao de resposta imediata. O listener
+    // Atualiza o indicador na hora, sem esperar o scroll suave terminar: o contador
+    // mudar junto com o clique da a sensacao de resposta imediata. O listener
     // de scroll abaixo continua cuidando do caso de arrastar com o dedo.
     setIndice(alvo);
-    trilha.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+    trilha.scrollTo({ left: slide.offsetLeft, behavior: "auto" });
   }, []);
 
-  // Deriva o indice da posicao real de scroll — mantem os dots corretos mesmo
+  // Deriva o indice da posicao real de scroll — mantem os contadores corretos mesmo
   // quando a pessoa arrasta com o dedo em vez de usar as setas.
   useEffect(() => {
     const trilha = trilhaRef.current;
     if (!trilha) return;
 
     // Sem requestAnimationFrame de proposito: o navegador ja limita o evento de
-    // scroll a taxa de quadros, e rAF fica estrangulado em aba oculta — os dots
+    // scroll a taxa de quadros, e rAF fica estrangulado em aba oculta — os contadores
     // e o aviso de leitor de tela congelariam no slide errado.
     const aoRolar = () => {
       const largura = trilha.clientWidth;
@@ -65,16 +80,21 @@ export function Carousel({
       role="region"
       aria-roledescription="carrossel"
       aria-label={rotuloAcessivel}
+      onKeyDown={(evento) => {
+        if (evento.key !== "ArrowRight" && evento.key !== "ArrowLeft") return;
+        evento.preventDefault();
+        irPara(indice + (evento.key === "ArrowRight" ? 1 : -1));
+      }}
     >
       <ul
-        ref={trilhaRef}
+        ref={iniciar}
         tabIndex={0}
         className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain scroll-smooth [&::-webkit-scrollbar]:hidden"
       >
         {children.map((slide, i) => (
           <li
             key={i}
-            className="w-full shrink-0 snap-center"
+            className="w-full shrink-0 snap-center has-[button]:focus-within:outline-2 has-[button]:focus-within:-outline-offset-2"
             aria-label={`${i + 1} de ${total}`}
           >
             {slide}
@@ -95,22 +115,12 @@ export function Carousel({
             onClick={() => irPara(indice + 1)}
           />
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
-            {children.map((_, i) => (
-              <span
-                key={i}
-                aria-hidden
-                className={cn(
-                  "h-1.5 rounded-full transition-[width,background-color] duration-200",
-                  i === indice ? "bg-noite-900 w-5" : "bg-noite-900/50 w-1.5",
-                )}
-              />
-            ))}
-          </div>
-
-          {/* Estado textual para leitor de tela, sem poluir o visual. */}
-          <p className="sr-only" aria-live="polite">
-            Imagem {indice + 1} de {total}
+          <p
+            className="bg-noite-950/80 pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white tabular-nums"
+            aria-live="polite"
+          >
+            <span className="sr-only">Imagem </span>
+            {indice + 1} / {total}
           </p>
         </>
       )}

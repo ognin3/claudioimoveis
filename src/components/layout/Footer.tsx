@@ -1,3 +1,4 @@
+import { Marca } from "./Marca";
 import Link from "next/link";
 import type { Route } from "next";
 import { Mail, MessageCircle } from "lucide-react";
@@ -31,13 +32,13 @@ export async function Footer() {
   const ano = new Date().getFullYear();
 
   return (
-    <footer className="bg-noite-900 text-noite-300 border-noite-800 mt-24 border-t">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <footer className="bg-noite-950 text-noite-300 border-noite-800 border-t">
+      <div className="container-site py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <p className="font-display text-noite-50 text-xl font-semibold">
-              Cláudio Corretor
-            </p>
+            <Link href="/">
+              <Marca />
+            </Link>
             <p className="text-noite-400 mt-3 max-w-sm text-sm leading-relaxed">
               {site.bio}
             </p>
@@ -115,7 +116,9 @@ export async function Footer() {
             <Link href="/privacidade" className="hover:text-noite-50 transition-colors">
               Política de privacidade
             </Link>
-            <span>© {ano} Cláudio Corretor</span>
+            <span>
+              © {ano} {site.nome}
+            </span>
           </div>
         </div>
 

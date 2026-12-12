@@ -22,8 +22,8 @@ export function Input({
       aria-invalid={invalido || undefined}
       className={cn(
         // h-12: campo confortavel no mobile, que e de onde vem o trafego do Meta.
-        "text-noite-100 bg-noite-900 h-12 w-full rounded-xl px-4 font-sans text-base",
-        "ring-noite-700 ring-1 transition-shadow ring-inset",
+        "text-noite-100 bg-noite-950/60 h-12 w-full rounded-[.6rem] px-4 font-sans text-base",
+        "ring-noite-600 ring-1 transition-shadow ring-inset",
         "placeholder:text-noite-400",
         "focus:ring-ouro-400 focus:ring-2 focus:outline-none",
         invalido && "ring-ouro-500 focus:ring-ouro-400",

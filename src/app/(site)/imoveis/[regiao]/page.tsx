@@ -117,7 +117,7 @@ export default async function PaginaRegiao({
         }}
       />
 
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="container-site py-10 sm:pb-20">
         <nav aria-label="Você está em" className="text-noite-500 font-sans text-xs">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
@@ -138,15 +138,15 @@ export default async function PaginaRegiao({
           </ol>
         </nav>
 
-        <header className="border-noite-800 mt-8 border-b pb-10">
+        <header className="border-noite-800 mt-8 border-b pb-8">
           <p className="text-ouro-400 flex items-center gap-2 font-sans text-sm font-semibold tracking-[0.14em] uppercase">
             <MapPin className="size-4" aria-hidden />
             {zona}
           </p>
-          <h1 className="text-noite-50 mt-3 max-w-4xl text-[length:var(--text-h1)] font-semibold">
+          <h1 className="text-noite-50 mt-3 max-w-4xl text-[length:var(--text-h1)] font-normal">
             Apartamentos à venda em {regiao.nome}
           </h1>
-          <p className="text-noite-300 mt-5 max-w-3xl text-lg leading-relaxed">
+          <p className="text-noite-300 mt-4 max-w-3xl text-base leading-relaxed">
             {resumoDireto}
           </p>
           <p className="text-noite-400 mt-4 font-sans text-sm">
@@ -158,11 +158,8 @@ export default async function PaginaRegiao({
           </p>
         </header>
 
-        <section className="py-12" aria-labelledby="imoveis-regiao">
-          <h2
-            id="imoveis-regiao"
-            className="text-noite-50 text-[length:var(--text-h3)] font-semibold"
-          >
+        <section className="pt-6 pb-16" aria-labelledby="imoveis-regiao">
+          <h2 id="imoveis-regiao" className="sr-only">
             Imóveis disponíveis em {regiao.nome}
           </h2>
           {regiao.imoveis.length === 1 ? (
@@ -170,7 +167,7 @@ export default async function PaginaRegiao({
               <CardImovelDestaque imovel={regiao.imoveis[0]} />
             </div>
           ) : (
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {regiao.imoveis.map((imovel, indice) => (
                 <CardImovel key={imovel.id} imovel={imovel} prioridade={indice === 0} />
               ))}

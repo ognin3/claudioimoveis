@@ -10,6 +10,8 @@ import "./globals.css";
  */
 const fraunces = Fraunces({
   variable: "--font-fraunces",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -50,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0b0a",
+  themeColor: "#101110",
   colorScheme: "dark",
 };
 

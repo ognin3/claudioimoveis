@@ -25,10 +25,10 @@ responsiva e fácil de manter. A pessoa encontra o imóvel por região, conhece 
 plantas, diferenciais e localização, deixa seus dados com consentimento e segue para um
 atendimento direto no WhatsApp.
 
-- Home comercial com lançamentos recentes e prova de confiança.
-- Catálogo com filtros locais, sem recarregar a página.
+- Vitrine com busca por região, quartos e estágio da obra.
+- Catálogo com filtros locais e favoritos salvos no navegador, sem cadastro.
 - Landing pages por imóvel e por região para anúncios e SEO.
-- Galeria, plantas ampliadas e mapa integrado.
+- Galeria com ampliação e navegação por toque ou teclado, plantas e mapa integrado.
 - Formulário curto com UTMs, `fbclid` e consentimento LGPD.
 - Meta Pixel + Conversions API com deduplicação por `eventID`.
 - Studio Sanity em `/studio` para atualizar o conteúdo sem editar código.

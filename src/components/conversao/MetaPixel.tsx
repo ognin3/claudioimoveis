@@ -71,11 +71,11 @@ export function MetaPixel() {
   }, [pathname, escolha, pixelId]);
 
   return (
-    <aside aria-label="Preferências de privacidade" className="border-noite-800 bg-noite-900 border-t px-4 py-4 text-sm text-noite-300">
+    <aside aria-label="Preferências de privacidade" className="container-site border-noite-700 border-t py-7 pb-24 text-sm text-noite-300 lg:flex lg:justify-between lg:items-center lg:gap-12 lg:pb-8">
       <p>{escolha === null || escolha === "unknown" ? "Marketing opcional: autoriza a Meta a medir anúncios com cookies e dados de contato? Você pode solicitar contato sem autorizar." : `Marketing ${escolha === "granted" ? "autorizado" : "recusado"}. Altere sua escolha a qualquer momento.`} <a href="/privacidade" className="text-ouro-400 underline">Privacidade</a></p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" className={buttonClasses("primary", "md")} onClick={() => escolherMarketing(true)}>Autorizar marketing</button>
-        <button type="button" className={buttonClasses("outline", "md")} onClick={() => escolherMarketing(false)}>Recusar marketing</button>
+      <div className="mt-3 flex flex-wrap gap-3 sm:shrink-0 lg:mt-0">
+        <button type="button" className={buttonClasses("outline", "sm")} onClick={() => escolherMarketing(true)}>Autorizar marketing</button>
+        <button type="button" className={buttonClasses("outline", "sm")} onClick={() => escolherMarketing(false)}>Recusar marketing</button>
       </div>
     </aside>
   );

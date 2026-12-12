@@ -1,3 +1,4 @@
+import { Favorito } from "./Favorito";
 import Image from "next/image";
 import Link from "next/link";
 import { BedDouble, Camera, Car, MapPin, Ruler } from "lucide-react";
@@ -15,7 +16,7 @@ export function CardImovelDestaque({ imovel }: { imovel: TipoCard }) {
         : null;
 
   return (
-    <article className="border-noite-800 bg-noite-900 motion-card overflow-hidden rounded-[length:var(--radius-card)] border lg:grid lg:grid-cols-[1.35fr_0.9fr]">
+    <article className="border-noite-800 bg-noite-900 relative overflow-hidden rounded-[length:var(--radius-card)] border lg:grid lg:grid-cols-[1.35fr_0.9fr]">
       <Link
         href={`/imovel/${imovel.slug}`}
         className="group relative block aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[25rem]"
@@ -38,6 +39,7 @@ export function CardImovelDestaque({ imovel }: { imovel: TipoCard }) {
         </span>
       </Link>
 
+      <Favorito nome={imovel.nome} slug={imovel.slug} className="absolute top-4 left-4" />
       <div className="flex flex-col p-6 sm:p-8">
         <p className="text-ouro-400 flex items-center gap-2 font-sans text-xs font-semibold tracking-[0.12em] uppercase">
           <MapPin className="size-4" aria-hidden />
@@ -63,12 +65,12 @@ export function CardImovelDestaque({ imovel }: { imovel: TipoCard }) {
 
         <div className="mt-auto pt-7">
           <p className="font-display text-noite-50 text-xl font-semibold">
-            Consulte entrada e financiamento
+            Consulte condições
           </p>
           <p className="text-noite-500 mt-1 font-sans text-xs">
             Simulação gratuita com atendimento direto
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <LeadCaptureButton
               imovel={{
                 id: imovel.id,
