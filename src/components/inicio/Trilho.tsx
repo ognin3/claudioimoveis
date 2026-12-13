@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useMovimentoAtivado } from "./Movimento";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export function Trilho({
@@ -10,6 +11,7 @@ export function Trilho({
   children: React.ReactNode;
   titulo: React.ReactNode;
 }) {
+  const animar = useMovimentoAtivado();
   const raiz = useRef<HTMLElement>(null);
   const faixa = useRef<HTMLDivElement>(null);
   const janela = useRef<HTMLDivElement>(null);
@@ -41,7 +43,8 @@ export function Trilho({
       // fontes ampliadas), mantenha os links na grade vertical.
       const candidatos = Array.from(trilho.querySelectorAll("article"));
       const espaco = window.innerHeight;
-      const ativar = movimento.matches && candidatos.length > 1 && espaco >= 600;
+      const ativar =
+        (animar || movimento.matches) && candidatos.length > 1 && espaco >= 600;
       secao.toggleAttribute("data-trilho", ativar);
       largura = trilho.scrollWidth - trilho.clientWidth;
       const cabe = ativar && largura > 0 && moldura.scrollHeight <= espaco + 1;
@@ -93,7 +96,7 @@ export function Trilho({
       window.removeEventListener("scroll", atualizar);
       trilho.removeEventListener("focusin", aoFocar);
     };
-  }, []);
+  }, [animar]);
 
   function avancar(sentido: number) {
     const atual = -raiz.current!.getBoundingClientRect().top;

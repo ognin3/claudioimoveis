@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Metadata, Route } from "next";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Plus } from "lucide-react";
 import "./inicio.css";
+import { Movimento } from "@/components/inicio/Movimento";
 import { Trilho } from "@/components/inicio/Trilho";
 import { Vitrine } from "@/components/inicio/Vitrine";
 import { Busca } from "@/components/inicio/Busca";
@@ -115,35 +116,37 @@ export default async function Home() {
         }}
       />
 
-      <Vitrine cenas={cenas}>
-        <Busca regioes={regioes} />
-      </Vitrine>
+      <Movimento>
+        <Vitrine cenas={cenas}>
+          <Busca regioes={regioes} />
+        </Vitrine>
 
-      {(destaques.length || imoveis.length) > 0 && (
-        <Trilho
-          titulo={
-            <>
-              <div>
-                <p className="eyebrow">Seleção do Cláudio</p>
-                <h2 id="titulo-destaques">
-                  Imóveis em <em>destaque</em>
-                </h2>
-              </div>
-              <Link href="/imoveis" className="link-seta">
-                Ver todos os imóveis <ArrowRight aria-hidden />
-              </Link>
-            </>
-          }
-        >
-          {(destaques.length ? destaques : imoveis.slice(0, 6)).map((imovel) => (
-            <CardImovel
-              key={imovel.id}
-              imovel={imovel}
-              sizes="(min-width: 1024px) and (max-resolution: 1.49dppx) 828px, (min-width: 1456px) 612px, (min-width: 768px) 44vw, calc(100vw - 40px)"
-            />
-          ))}
-        </Trilho>
-      )}
+        {(destaques.length || imoveis.length) > 0 && (
+          <Trilho
+            titulo={
+              <>
+                <div>
+                  <p className="eyebrow">Seleção do Cláudio</p>
+                  <h2 id="titulo-destaques">
+                    Imóveis em <em>destaque</em>
+                  </h2>
+                </div>
+                <Link href="/imoveis" className="link-seta">
+                  Ver todos os imóveis <ArrowRight aria-hidden />
+                </Link>
+              </>
+            }
+          >
+            {(destaques.length ? destaques : imoveis.slice(0, 6)).map((imovel) => (
+              <CardImovel
+                key={imovel.id}
+                imovel={imovel}
+                sizes="(min-width: 1024px) and (max-resolution: 1.49dppx) 828px, (min-width: 1456px) 612px, (min-width: 768px) 44vw, calc(100vw - 40px)"
+              />
+            ))}
+          </Trilho>
+        )}
+      </Movimento>
 
       <div className="orla" aria-hidden>
         <div>

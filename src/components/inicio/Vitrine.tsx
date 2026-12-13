@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { fotoImovel } from "@/lib/sanity/fotos";
+import { ControleMovimento, useMovimentoAtivado } from "./Movimento";
 import { SeloRio } from "./SeloRio";
 import type { ImagemSanity } from "@/types/imovel";
 
@@ -73,6 +74,7 @@ export function Vitrine({
   cenas: Cena[];
   children: React.ReactNode;
 }) {
+  const animar = useMovimentoAtivado();
   const abertura = useRef<HTMLElement>(null);
   const percurso = useRef<HTMLDivElement>(null);
   const [indice, setIndice] = useState(0);
@@ -135,6 +137,7 @@ export function Vitrine({
       ref={abertura}
       className="abertura relative isolate -mt-20"
       data-cenas={total}
+      data-animar={animar || undefined}
       style={{ "--manual": indice } as React.CSSProperties}
     >
       <div className="tela">
@@ -211,12 +214,15 @@ export function Vitrine({
               </div>
             )}
           </div>
-          <a className="explorar" href="#destaques">
-            <span>
-              <ArrowDown aria-hidden size={19} />
-            </span>
-            <strong>Explorar imóveis</strong>
-          </a>
+          <div className="acoes-capa">
+            <a className="explorar" href="#destaques">
+              <span>
+                <ArrowDown aria-hidden size={19} />
+              </span>
+              <strong>Explorar imóveis</strong>
+            </a>
+            <ControleMovimento />
+          </div>
           <a href="#busca" className="atalho-busca">
             <Search size={18} aria-hidden />
             Buscar

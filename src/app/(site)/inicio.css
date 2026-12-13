@@ -441,7 +441,7 @@
     bottom: 10rem;
   }
 }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 35rem) {
+@media (scripting: enabled) and (min-height: 35rem) {
   .tela {
     position: sticky;
     top: 0;
@@ -454,6 +454,65 @@
   }
   .abertura[data-cenas="2"] .contador i::after {
     transform: scaleX(calc((var(--p) + 1) / 2));
+  }
+}
+
+.acoes-capa {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  grid-area: 2/1;
+  gap: 1.5rem;
+}
+.controle-movimento {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .abertura:not([data-animar]) .tela {
+    position: relative;
+  }
+  .abertura:not([data-animar]) .percurso {
+    height: 0;
+  }
+  @media (scripting: enabled) and (min-height: 35rem) {
+    .controle-movimento {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: 3rem;
+      min-height: 2.75rem;
+      padding: 0.5rem 1.12rem;
+      color: #13120f;
+      background: #ffdb96;
+      font-size: 0.85rem;
+      font-weight: 750;
+      z-index: 2;
+    }
+    [data-animar] .controle-movimento {
+      color: #ffde99;
+      border: 1px solid #ffde99a8;
+      background: #101110cc;
+    }
+    @media (max-width: 66rem) {
+      .controle-movimento {
+        position: absolute;
+        top: 6rem;
+        left: 4%;
+        font-size: 0.8rem;
+        padding-inline: 0.85rem;
+      }
+    }
+    @media (width<48rem) {
+      .controle-movimento {
+        left: 1.25rem;
+      }
+    }
+  }
+}
+@media (width<48rem) {
+  .acoes-capa {
+    display: contents;
   }
 }
 /* Seleção em duas colunas e guia de bairros */
