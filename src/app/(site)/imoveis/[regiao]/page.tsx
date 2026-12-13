@@ -1,3 +1,4 @@
+import { vistasDoGuia } from "@/lib/vistas";
 import { Panorama } from "@/components/ui/Panorama";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -63,6 +64,9 @@ export default async function PaginaRegiao({
   const descricaoDireta =
     regiao.descricao ??
     `${regiao.nome} tem opções de apartamentos e lançamentos na ${zona}. Compare fotos, plantas, número de quartos e estágio da obra antes de consultar as condições com o Cláudio.`;
+  const vista = vistasDoGuia
+    .map((slug) => regiao.imoveis.find((item) => item.slug === slug))
+    .find((item) => item?.capa?.url);
   const resumoDireto = resumirDescricao(descricaoDireta);
   const perguntas = criarPerguntas(regiao.nome, regiao.imoveis.length, quartos);
 
@@ -121,7 +125,7 @@ export default async function PaginaRegiao({
       <div className="container-site catalogo-interno py-6 sm:pb-20">
         <header className="capa-interna capa-regiao">
           <Panorama
-            foto={regiao.imagem?.url ?? regiao.imoveis[0]?.capa?.url}
+            foto={regiao.imagem?.url ?? vista?.capa.url ?? regiao.imoveis[0]?.capa?.url}
             prioridade
           />
           <nav aria-label="Você está em" className="font-sans text-xs text-white/90">

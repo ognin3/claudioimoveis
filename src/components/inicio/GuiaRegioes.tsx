@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Route } from "next";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { FotoProxima } from "@/components/imovel/FotoProxima";
 import { fotoImovel } from "@/lib/sanity/fotos";
@@ -21,6 +21,18 @@ export function GuiaRegioes({ lugares }: { lugares: Lugar[] }) {
   const animar = useMovimentoAtivado();
   const [atual, selecionar] = useState(0);
   const faixa = useRef<HTMLDivElement>(null);
+
+  // Na entrada por link direto, a altura do trilho muda após a hidratação.
+  // Reposicione uma única vez, sem capturar a rolagem posterior do visitante.
+  useEffect(() => {
+    if (window.location.hash !== "#regioes") return;
+    const quadro = requestAnimationFrame(() => {
+      if (window.location.hash === "#regioes") {
+        document.getElementById("regioes")?.scrollIntoView({ behavior: "instant" });
+      }
+    });
+    return () => cancelAnimationFrame(quadro);
+  }, []);
 
   function mover(delta: number) {
     const proximo = (atual + delta + lugares.length) % lugares.length;

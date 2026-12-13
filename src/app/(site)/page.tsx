@@ -1,3 +1,4 @@
+import { vistasDoGuia } from "@/lib/vistas";
 import { GuiaRegioes } from "@/components/inicio/GuiaRegioes";
 import Image from "next/image";
 import Link from "next/link";
@@ -64,14 +65,7 @@ export default async function Home() {
     .slice(0, 3);
   const perguntas = perguntasFrequentes;
   // Uma vista de cada região, sempre vinculada a um imóvel publicado.
-  const vistas = [
-    "heitor-dos-prazeres-colombina",
-    "the-pier-residencial",
-    "alto-sao-cristovao",
-    "conceito-california",
-    "my-jacarepagua-mood",
-    "nova-iraja-residencial",
-  ].flatMap((slug) => porSlug.get(slug) ?? []);
+  const vistas = vistasDoGuia.flatMap((slug) => porSlug.get(slug) ?? []);
   const opcoes = [...vistas, ...imoveis].filter((item) => !!item.capa?.url);
   const lugares = [...new Set(opcoes.map((item) => item.regiao.slug))]
     .slice(0, 6)
