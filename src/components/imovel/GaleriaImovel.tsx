@@ -63,7 +63,7 @@ export function GaleriaImovel({
             >
               <Image
                 src={fotoImovel(img.url, "galeria")}
-                alt={img.alt ?? `${nome} — imagem ${i + 1}`}
+                alt={img.alt ?? `${nome}, imagem ${i + 1}`}
                 fill
                 sizes={
                   mosaico
@@ -120,7 +120,7 @@ export function GaleriaImovel({
         onOpenChange={(aberto) => {
           if (!aberto) setAmpliada(null);
         }}
-        titulo={`${nome} — galeria de fotos`}
+        titulo={`${nome}, galeria de fotos`}
         tituloOculto
         className="max-w-6xl"
       >
@@ -136,7 +136,7 @@ export function GaleriaImovel({
               <FotoAmpliada
                 key={img.url}
                 imagem={img}
-                alt={img.alt ?? `${nome} — imagem ${i + 1}`}
+                alt={img.alt ?? `${nome}, imagem ${i + 1}`}
               />
             ))}
           </Carousel>

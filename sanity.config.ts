@@ -1,3 +1,4 @@
+import { site } from "./src/lib/site";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
@@ -13,7 +14,7 @@ import { structure } from "./sanity/structure";
  */
 export default defineConfig({
   name: "claudio-corretor",
-  title: "Cláudio Corretor",
+  title: site.nome,
   basePath: "/studio",
 
   projectId,

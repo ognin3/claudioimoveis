@@ -1,9 +1,8 @@
-import { FotoProxima } from "@/components/imovel/FotoProxima";
-import { fotoImovel } from "@/lib/sanity/fotos";
+import { GuiaRegioes } from "@/components/inicio/GuiaRegioes";
 import Image from "next/image";
 import Link from "next/link";
-import type { Metadata, Route } from "next";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Plus } from "lucide-react";
+import type { Metadata } from "next";
+import { ArrowRight, BadgeCheck, Plus } from "lucide-react";
 import "./inicio.css";
 import { Movimento } from "@/components/inicio/Movimento";
 import { Trilho } from "@/components/inicio/Trilho";
@@ -30,7 +29,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: site.locale,
     siteName: site.nome,
-    title: `${site.nome} — Apartamentos Minha Casa Minha Vida no Rio de Janeiro`,
+    title: `${site.nome} | Apartamentos Minha Casa Minha Vida no Rio de Janeiro`,
     description: site.descricaoCurta,
     url: "/",
     images: [{ url: "/opengraph-image", alt: site.nome }],
@@ -64,9 +63,33 @@ export default async function Home() {
     })
     .slice(0, 3);
   const perguntas = perguntasFrequentes;
-  const regioesDestaque = [...regioes]
-    .sort((a, b) => (b.total ?? 0) - (a.total ?? 0))
-    .slice(0, 6);
+  // Uma vista de cada região, sempre vinculada a um imóvel publicado.
+  const vistas = [
+    "heitor-dos-prazeres-colombina",
+    "the-pier-residencial",
+    "alto-sao-cristovao",
+    "conceito-california",
+    "my-jacarepagua-mood",
+    "nova-iraja-residencial",
+  ].flatMap((slug) => porSlug.get(slug) ?? []);
+  const opcoes = [...vistas, ...imoveis].filter((item) => !!item.capa?.url);
+  const lugares = [...new Set(opcoes.map((item) => item.regiao.slug))]
+    .slice(0, 6)
+    .flatMap((slug) => {
+      const regiao = regioes.find((r) => r.slug === slug);
+      const item = opcoes.find((i) => i.regiao.slug === slug);
+      return regiao && item
+        ? [
+            {
+              slug,
+              nome: regiao.nome,
+              total: regiao.total ?? 1,
+              foto: item.capa.url,
+              empreendimento: item.nome,
+            },
+          ]
+        : [];
+    });
   const fotoClaudio = configuracoes?.fotoCorretor;
 
   return (
@@ -146,67 +169,8 @@ export default async function Home() {
             ))}
           </Trilho>
         )}
+        {lugares.length > 0 && <GuiaRegioes lugares={lugares} />}
       </Movimento>
-
-      <div className="orla" aria-hidden>
-        <div>
-          {["Rio de Janeiro", "Niterói", "São Gonçalo", "Baixada Fluminense"].map(
-            (nome) => (
-              <span key={nome}>{nome}</span>
-            ),
-          )}
-        </div>
-      </div>
-      <section
-        id="regioes"
-        className="container-site guia"
-        aria-labelledby="titulo-regioes"
-      >
-        <div className="cabecalho-secao">
-          <div>
-            <p className="eyebrow">Guia de regiões</p>
-            <h2 id="titulo-regioes">
-              Onde você quer <em>morar?</em>
-            </h2>
-          </div>
-          <Link href="/imoveis" className="link-seta">
-            Explorar o catálogo <ArrowRight aria-hidden />
-          </Link>
-        </div>
-        <div className="bairros">
-          {regioesDestaque.map((r, i) => {
-            const foto = imoveis.find(
-              (item) => item.regiao.slug === r.slug && item.capa?.url,
-            )?.capa;
-            return (
-              <Link href={`/imoveis/${r.slug}` as Route} key={r.slug} className="bairro">
-                <span className="vista">
-                  {foto && (
-                    <FotoProxima>
-                      <Image
-                        src={fotoImovel(foto.url, "cartao")}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1456px) 640px, (min-width: 768px) 46vw, 20vw"
-                        quality={86}
-                        className="object-cover"
-                      />
-                    </FotoProxima>
-                  )}
-                </span>
-                <span aria-hidden className="ordem">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3>{r.nome}</h3>
-                <span className="total">
-                  {r.total} {r.total === 1 ? "imóvel" : "imóveis"}
-                </span>
-                <ArrowUpRight aria-hidden />
-              </Link>
-            );
-          })}
-        </div>
-      </section>
 
       <section className="bg-noite-900 border-noite-800 border-y">
         <div className="container-site grid items-center gap-9 py-14 sm:py-20 md:grid-cols-[.82fr_1.18fr] md:gap-[8%]">

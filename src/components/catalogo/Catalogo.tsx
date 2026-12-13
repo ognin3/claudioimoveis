@@ -1,5 +1,7 @@
 "use client";
 
+import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
+import { Panorama } from "@/components/ui/Panorama";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -38,7 +40,7 @@ const POR_PAGINA = 12;
 const OPCOES_ORDEM = [
   { valor: "destaque", rotulo: "Destaques primeiro" },
   { valor: "lancamento", rotulo: "Lançamentos primeiro" },
-  { valor: "az", rotulo: "Nome (A–Z)" },
+  { valor: "az", rotulo: "Nome (A a Z)" },
 ] as const;
 
 /**
@@ -211,39 +213,57 @@ export function Catalogo({
     </div>
   );
 
-  return (
-    <div className="container-site pt-5 pb-20 sm:pt-8">
-      <nav
-        aria-label="Você está em"
-        className="text-noite-500 hidden font-sans text-xs sm:block"
-      >
-        <ol className="flex items-center gap-1.5">
-          <li>
-            <Link href="/" className="hover:text-noite-300 transition-colors">
-              Início
-            </Link>
-          </li>
-          <ChevronRight className="size-3.5" aria-hidden />
-          <li aria-current="page" className="text-noite-300">
-            Imóveis
-          </li>
-        </ol>
-      </nav>
+  const vista = somenteFavoritos
+    ? base[0]
+    : (imoveis.find((item) => item.slug === "heitor-dos-prazeres-colombina") ??
+      imoveis[0]);
 
-      <div className="border-noite-700 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-b pb-4 sm:mt-7 sm:pb-7">
-        <h1 className="titulo-secao">
-          {somenteFavoritos ? "Meus favoritos" : "Imóveis no Rio e região"}
-        </h1>
-        <Link
-          className={
-            somenteFavoritos ? "link-seta gap-2" : "link-seta gap-2 max-sm:hidden"
-          }
-          href={somenteFavoritos ? "/imoveis" : "/imoveis?favoritos=1"}
+  return (
+    <div className="container-site catalogo-interno pt-5 pb-20 sm:pt-8">
+      <header className="capa-interna capa-catalogo">
+        <Panorama foto={vista?.capa?.url} prioridade />
+        <nav
+          aria-label="Você está em"
+          className="hidden font-sans text-xs text-white/90 sm:block"
         >
-          <Heart className="order-last" aria-hidden />
-          {somenteFavoritos ? "Ver todos os imóveis" : "Meus favoritos"}
-        </Link>
-      </div>
+          <ol className="flex items-center gap-1.5">
+            <li>
+              <Link href="/" className="hover:text-noite-300 transition-colors">
+                Início
+              </Link>
+            </li>
+            <li aria-hidden>
+              <ChevronRight className="size-3.5" />
+            </li>
+            <li aria-current="page" className="text-noite-300">
+              Imóveis
+            </li>
+          </ol>
+        </nav>
+
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <h1 className="titulo-interno">
+            {somenteFavoritos ? (
+              <>
+                Meus <em>favoritos</em>
+              </>
+            ) : (
+              <>
+                Imóveis no <em>Rio e região</em>
+              </>
+            )}
+          </h1>
+          <Link
+            className={
+              somenteFavoritos ? "link-seta gap-2" : "link-seta gap-2 max-sm:hidden"
+            }
+            href={somenteFavoritos ? "/imoveis" : "/imoveis?favoritos=1"}
+          >
+            <Heart className="order-last" aria-hidden />
+            {somenteFavoritos ? "Ver todos os imóveis" : "Meus favoritos"}
+          </Link>
+        </div>
+      </header>
       {somenteFavoritos && base.length === 0 ? (
         <div className="py-20 text-center">
           <Heart
@@ -500,7 +520,7 @@ function VazioSemResultado({ onLimpar }: { onLimpar: () => void }) {
           rel="noopener noreferrer"
           className={buttonClasses("whatsapp", "md")}
         >
-          Perguntar no WhatsApp
+          <IconeWhatsApp className="size-5" /> Perguntar no WhatsApp
         </a>
       </div>
     </div>

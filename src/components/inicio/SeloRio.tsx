@@ -1,3 +1,5 @@
+import { site } from "@/lib/site";
+
 /** Carimbo da orla. O lettering gira com a rolagem e a paisagem fica fixa. */
 export function SeloRio() {
   return (
@@ -8,7 +10,7 @@ export function SeloRio() {
       <circle cx="80" cy="80" r="75" stroke="currentColor" opacity=".65" />
       <text fill="currentColor" fontSize="11.7" fontWeight="650" letterSpacing="2.8">
         <textPath href="#anel-rio" textLength="376">
-          RIO DE JANEIRO ✦ CLÁUDIO CORRETOR ✦{" "}
+          RIO DE JANEIRO ✦ {site.nome.toLocaleUpperCase("pt-BR")} ✦{" "}
         </textPath>
       </text>
       <g

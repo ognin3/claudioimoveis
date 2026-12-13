@@ -24,7 +24,7 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.nome} — Apartamentos Minha Casa Minha Vida no Rio de Janeiro`,
+    default: `${site.nome} | Apartamentos Minha Casa Minha Vida no Rio de Janeiro`,
     template: `%s | ${site.nome}`,
   },
   description: site.descricaoCurta,

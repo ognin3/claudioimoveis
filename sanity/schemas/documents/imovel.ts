@@ -53,7 +53,7 @@ export const imovel = defineType({
       type: "boolean",
       group: "principal",
       initialValue: false,
-      description: "Desligue quando o empreendimento esgotar — sai do site na hora.",
+      description: "Desligue quando o empreendimento esgotar. Ele sai do site na hora.",
     }),
     defineField({
       name: "destaque",
@@ -100,8 +100,8 @@ export const imovel = defineType({
       group: "principal",
       of: [defineArrayMember({ type: "local" })],
       description:
-        "O endereço do empreendimento e, quando houver, o do stand de vendas — " +
-        "eles quase nunca são o mesmo lugar durante a obra.",
+        "O endereço do empreendimento e, quando houver, o do stand de vendas. " +
+        "Eles quase nunca são o mesmo lugar durante a obra.",
     }),
     defineField({
       name: "coordenadas",
@@ -218,7 +218,7 @@ export const imovel = defineType({
               name: "rotulo",
               title: "Rótulo",
               type: "string",
-              description: 'Ex.: "2 quartos — 45 m²". Opcional.',
+              description: 'Ex.: "2 quartos · 45 m²". Opcional.',
             }),
           ],
         }),
@@ -290,7 +290,7 @@ export const imovel = defineType({
         { field: "nome", direction: "asc" },
       ],
     },
-    { title: "Nome (A–Z)", name: "nomeAsc", by: [{ field: "nome", direction: "asc" }] },
+    { title: "Nome (A a Z)", name: "nomeAsc", by: [{ field: "nome", direction: "asc" }] },
   ],
 
   preview: {
@@ -305,7 +305,7 @@ export const imovel = defineType({
     prepare({ title, regiao, construtora, status, publicado, media }) {
       const rotulo = STATUS_IMOVEL.find((s) => s.value === status)?.title ?? status;
       return {
-        title: publicado ? title : `${title} — rascunho`,
+        title: publicado ? title : `${title} · rascunho`,
         subtitle: [rotulo, regiao, construtora].filter(Boolean).join(" · "),
         media,
       };

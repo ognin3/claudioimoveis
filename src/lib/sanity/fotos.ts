@@ -4,6 +4,10 @@
  * https://www.sanity.io/docs/apis-and-sdks/image-urls
  */
 function dimensoes(url: URL) {
+  const rect = url.searchParams.get("rect")?.split(",").map(Number);
+  if (rect && rect.length === 4 && rect[2] > 0 && rect[3] > 0) {
+    return { largura: rect[2], altura: rect[3] };
+  }
   const partes = url.pathname.match(/-(\d+)x(\d+)\.[a-z0-9]+$/i);
   return partes ? { largura: Number(partes[1]), altura: Number(partes[2]) } : null;
 }
@@ -35,7 +39,7 @@ export function fotoImovel(src: string, uso: Uso) {
   return url.toString();
 }
 
-/** Só solicitar após gesto de zoom. Nunca muda o original nem recorta a foto. */
+/** Só solicitar após gesto de zoom. Preserva o enquadramento da galeria. */
 export function fotoZoom(src: string) {
   const url = new URL(src);
   const original = dimensoes(url);

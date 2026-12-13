@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Tokens — Claudio Corretor
+   Tokens da Cláudio Imóveis
    Tema ESCURO por padrao. Nao existe tema claro: o site inteiro e escuro.
 
    Direcao: preto quente + dourado. Os neutros levam um leve viés terroso
-   (nunca cinza puro nem preto puro) — cinza neutro sobre foto de imovel da ar
+   (nunca cinza puro nem preto puro) · cinza neutro sobre foto de imovel da ar
    de dashboard, e o quente da ar de material de lancamento. O dourado e o unico
    acento; usado com parcimonia, ele carrega o "charme" sozinho.
 
@@ -20,7 +20,7 @@
   --color-noite-800: #252623;
   --color-noite-700: #353632;
   --color-noite-600: #575850;
-  --color-noite-500: #aaa79e; /* texto apagado — ja passa AA sobre 950 */
+  --color-noite-500: #aaa79e; /* texto apagado · ja passa AA sobre 950 */
   --color-noite-400: #b9b6ac; /* texto secundario */
   --color-noite-300: #ccc9bf;
   --color-noite-200: #d8d2c8;
@@ -181,7 +181,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Linguagem de movimento — leve, consistente e segura para o Lighthouse.
+   Linguagem de movimento · leve, consistente e segura para o Lighthouse.
    Entradas rodam uma vez; hovers usam transform/opacity e nunca mudam layout.
 --------------------------------------------------------------------------- */
 
@@ -195,21 +195,12 @@
     margin-inline: auto;
   }
   .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
     color: var(--color-ouro-400);
     font-size: 0.72rem;
     line-height: 1.5;
     letter-spacing: 0.19em;
     font-weight: 700;
     text-transform: uppercase;
-  }
-  .eyebrow::before {
-    content: "";
-    height: 1px;
-    width: 2.4rem;
-    background: currentColor;
   }
   .titulo-secao {
     font-size: clamp(2rem, 3.25vw, 3rem);
@@ -328,10 +319,6 @@
     .eyebrow {
       font-size: 0.63rem;
       letter-spacing: 0.17em;
-      gap: 0.65rem;
-    }
-    .eyebrow::before {
-      width: 1.7rem;
     }
     .link-seta {
       font-size: 0.8rem;
@@ -501,7 +488,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Animacoes dos overlays (Modal, Sheet). Tudo em transform/opacity —
+   Animacoes dos overlays (Modal, Sheet). Tudo em transform/opacity.
    propriedades que a GPU compoe sem reflow.
 
    So existem animacoes de ENTRADA. Animacao de saida foi removida de proposito:

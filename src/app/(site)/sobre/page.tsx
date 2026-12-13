@@ -1,10 +1,12 @@
+import { Panorama } from "@/components/ui/Panorama";
+import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, MapPin, MessageCircle } from "lucide-react";
+import { ArrowRight, BadgeCheck } from "lucide-react";
 import { buttonClasses } from "@/components/ui/Button";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { buscarConfiguracoes } from "@/lib/sanity/fetch";
+import { buscarConfiguracoes, buscarImoveis } from "@/lib/sanity/fetch";
 import { site } from "@/lib/site";
 import { linkWhatsApp } from "@/lib/whatsapp";
 
@@ -26,19 +28,23 @@ export const metadata: Metadata = {
 };
 
 export default async function PaginaSobre() {
-  const configuracoes = await buscarConfiguracoes();
+  const [configuracoes, imoveis] = await Promise.all([
+    buscarConfiguracoes(),
+    buscarImoveis(),
+  ]);
+  const vista =
+    imoveis.find((item) => item.slug === "the-pier-residencial") ?? imoveis[0];
   const foto = configuracoes?.fotoCorretor;
 
   return (
     <>
-      <section className="relative isolate overflow-hidden pt-14 pb-24 sm:pt-20 sm:pb-32">
-        <div className="bg-ouro-900/20 absolute top-0 right-[-12rem] -z-10 size-[32rem] rounded-full blur-3xl" />
+      <section className="perfil relative isolate overflow-hidden py-14 sm:py-20">
         <div className="container-site grid items-center gap-12 lg:grid-cols-[1.1fr_0.72fr] lg:gap-20">
           <ScrollReveal variante="esquerda">
             <p className="text-ouro-400 font-sans text-sm font-semibold tracking-[0.16em] uppercase">
               Corretor de imóveis · {site.creci}
             </p>
-            <h1 className="mt-5 text-[length:var(--text-display)] leading-[1.05] font-normal">
+            <h1 className="titulo-interno mt-5">
               Olá, eu sou o <em className="text-ouro-300">Cláudio.</em>
             </h1>
             <p className="text-noite-300 mt-7 max-w-2xl text-lg leading-relaxed">
@@ -51,7 +57,7 @@ export default async function PaginaSobre() {
                 rel="noopener noreferrer"
                 className={buttonClasses("primary", "md")}
               >
-                <MessageCircle className="size-4" aria-hidden />
+                <IconeWhatsApp className="size-4" />
                 Conversar com o Cláudio
               </a>
               <Link href="/imoveis" className={buttonClasses("outline", "md")}>
@@ -62,7 +68,7 @@ export default async function PaginaSobre() {
           </ScrollReveal>
 
           <ScrollReveal atraso={120} variante="escala">
-            <figure className="border-noite-700 bg-noite-900 relative mx-auto aspect-[4/5] max-w-md overflow-hidden rounded-[1.75rem] border shadow-[var(--shadow-lift)]">
+            <figure className="retrato bg-noite-900 relative mx-auto aspect-[4/5] max-w-md overflow-hidden">
               {foto ? (
                 <Image
                   src={foto.url}
@@ -83,7 +89,7 @@ export default async function PaginaSobre() {
               )}
               <figcaption className="from-noite-950 absolute inset-x-0 bottom-0 bg-gradient-to-t to-transparent p-6 pt-20">
                 <p className="font-display text-noite-50 text-xl font-semibold">
-                  Cláudio Corretor
+                  {site.nome}
                 </p>
                 <p className="text-noite-300 mt-1 text-sm">{site.creci}</p>
               </figcaption>
@@ -96,14 +102,16 @@ export default async function PaginaSobre() {
         <div className="container-site grid gap-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
           <ScrollReveal>
             <p className="eyebrow">Como é o atendimento</p>
-            <h2 className="titulo-secao mt-4">Clareza antes de qualquer decisão</h2>
+            <h2 className="titulo-interno subtitulo mt-4">
+              Da primeira conversa <em>às chaves.</em>
+            </h2>
             <p className="text-noite-400 mt-4 leading-relaxed">
               Cada família tem uma renda, uma rotina e um objetivo. Por isso, o ponto de
               partida é entender seu momento e mostrar apenas opções que façam sentido.
             </p>
           </ScrollReveal>
 
-          <ol className="border-noite-800 border-l pl-6 sm:pl-10">
+          <ol className="etapas">
             <Etapa numero="01" titulo="Entender o que cabe no seu plano">
               Conversa direta sobre região, renda, entrada, FGTS e prazo para comprar.
             </Etapa>
@@ -117,23 +125,29 @@ export default async function PaginaSobre() {
         </div>
       </section>
 
-      <section className="container-site py-20 sm:py-28">
-        <ScrollReveal className="border-ouro-800 bg-ouro-950/35 grid gap-8 rounded-[1.75rem] border p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div>
-            <BadgeCheck className="text-ouro-400 size-7" aria-hidden />
-            <h2 className="titulo-secao mt-4">
-              Atendimento credenciado e sem custo para o comprador
-            </h2>
-            <p className="text-noite-400 mt-3 max-w-2xl leading-relaxed">
-              Atuação no Rio de Janeiro, Niterói, São Gonçalo e Baixada, com foco em
-              lançamentos e imóveis do programa Minha Casa Minha Vida.
-            </p>
-          </div>
-          <div className="text-noite-200 flex items-center gap-3 font-sans text-sm font-semibold lg:justify-end">
-            <MapPin className="text-ouro-400 size-5" aria-hidden />
-            Rio de Janeiro e região · {site.creci}
-          </div>
-        </ScrollReveal>
+      <section className="capa-interna convite">
+        <Panorama foto={vista?.capa?.url} />
+        <div className="container-site">
+          <p className="eyebrow flex items-center gap-2">
+            <BadgeCheck className="size-5" aria-hidden /> Corretor credenciado ·{" "}
+            {site.creci}
+          </p>
+          <h2 className="titulo-interno mt-6">
+            Vamos marcar <em>uma visita?</em>
+          </h2>
+          <p className="mt-5 max-w-xl leading-relaxed text-white/90">
+            Acompanho você na escolha do imóvel, na visita e na documentação. O
+            atendimento é gratuito para quem compra.
+          </p>
+          <a
+            href={linkWhatsApp()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClasses("primary", "lg", "mt-8")}
+          >
+            <IconeWhatsApp className="size-5" /> Falar com Cláudio
+          </a>
+        </div>
       </section>
     </>
   );
@@ -150,7 +164,7 @@ function Etapa({
 }) {
   return (
     <li className="border-noite-800 grid gap-2 border-b py-7 first:pt-0 last:border-0 last:pb-0 sm:grid-cols-[3rem_1fr] sm:gap-6">
-      <span className="text-ouro-500 font-display text-lg" aria-hidden>
+      <span className="text-ouro-300 font-display text-4xl italic" aria-hidden>
         {numero}
       </span>
       <div>

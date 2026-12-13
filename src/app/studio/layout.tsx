@@ -1,3 +1,4 @@
+import { site } from "@/lib/site";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata, Viewport } from "next";
@@ -23,7 +24,7 @@ import type { Metadata, Viewport } from "next";
 export const metadata: Metadata = {
   referrer: "same-origin",
   robots: "noindex",
-  title: "Painel — Cláudio Corretor",
+  title: `Painel | ${site.nome}`,
 };
 
 export const viewport: Viewport = {

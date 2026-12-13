@@ -1,3 +1,4 @@
+import { Panorama } from "@/components/ui/Panorama";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,7 +37,7 @@ export async function generateMetadata({
       type: "website",
       locale: site.locale,
       siteName: site.nome,
-      title: `${titulo} — ${site.nome}`,
+      title: `${titulo} | ${site.nome}`,
       description: descricao,
       url: `/imoveis/${regiao.slug}`,
       images: regiao.imoveis[0]?.capa.url
@@ -117,46 +118,57 @@ export default async function PaginaRegiao({
         }}
       />
 
-      <div className="container-site py-10 sm:pb-20">
-        <nav aria-label="Você está em" className="text-noite-500 font-sans text-xs">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li>
-              <Link href="/" className="hover:text-noite-300">
-                Início
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden />
-            <li>
-              <Link href="/imoveis" className="hover:text-noite-300">
-                Imóveis
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden />
-            <li aria-current="page" className="text-noite-300">
-              {regiao.nome}
-            </li>
-          </ol>
-        </nav>
+      <div className="container-site catalogo-interno py-6 sm:pb-20">
+        <header className="capa-interna capa-regiao">
+          <Panorama
+            foto={regiao.imagem?.url ?? regiao.imoveis[0]?.capa?.url}
+            prioridade
+          />
+          <nav aria-label="Você está em" className="font-sans text-xs text-white/90">
+            <ol className="flex flex-wrap items-center gap-1.5">
+              <li>
+                <Link href="/" className="hover:text-noite-300">
+                  Início
+                </Link>
+              </li>
+              <li aria-hidden>
+                <ChevronRight className="size-3.5" />
+              </li>
+              <li>
+                <Link href="/imoveis" className="hover:text-noite-300">
+                  Imóveis
+                </Link>
+              </li>
+              <li aria-hidden>
+                <ChevronRight className="size-3.5" />
+              </li>
+              <li aria-current="page" className="text-noite-300">
+                {regiao.nome}
+              </li>
+            </ol>
+          </nav>
 
-        <header className="border-noite-800 mt-8 border-b pb-8">
-          <p className="text-ouro-400 flex items-center gap-2 font-sans text-sm font-semibold tracking-[0.14em] uppercase">
-            <MapPin className="size-4" aria-hidden />
-            {zona}
-          </p>
-          <h1 className="text-noite-50 mt-3 max-w-4xl text-[length:var(--text-h1)] font-normal">
-            Apartamentos à venda em {regiao.nome}
-          </h1>
-          <p className="text-noite-300 mt-4 max-w-3xl text-base leading-relaxed">
-            {resumoDireto}
-          </p>
-          <p className="text-noite-400 mt-4 font-sans text-sm">
-            {regiao.imoveis.length}{" "}
-            {regiao.imoveis.length === 1
-              ? "empreendimento disponível"
-              : "empreendimentos disponíveis"}
-            {quartos.length > 0 ? ` · ${descreverQuartos(quartos)}` : ""}
-          </p>
+          <div>
+            <p className="text-ouro-400 flex items-center gap-2 font-sans text-sm font-semibold tracking-[0.14em] uppercase">
+              <MapPin className="size-4" aria-hidden />
+              {zona}
+            </p>
+            <h1 className="titulo-interno mt-4">
+              <span>Apartamentos à venda em </span>
+              <em>{regiao.nome}</em>
+            </h1>
+            <p className="mt-5 font-sans text-sm font-medium text-white">
+              {regiao.imoveis.length}{" "}
+              {regiao.imoveis.length === 1
+                ? "empreendimento disponível"
+                : "empreendimentos disponíveis"}
+              {quartos.length > 0 ? ` · ${descreverQuartos(quartos)}` : ""}
+            </p>
+          </div>
         </header>
+        <p className="text-noite-300 mt-6 max-w-4xl text-base leading-relaxed">
+          {resumoDireto}
+        </p>
 
         <section className="pt-6 pb-16" aria-labelledby="imoveis-regiao">
           <h2 id="imoveis-regiao" className="sr-only">

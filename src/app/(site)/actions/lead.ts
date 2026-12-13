@@ -293,7 +293,7 @@ async function notificarLead(lead: {
     body: JSON.stringify({
       from: de,
       to: [para],
-      subject: `Novo lead: ${lead.nome}${lead.imovel ? ` — ${lead.imovel}` : ""}`,
+      subject: `Novo lead: ${lead.nome}${lead.imovel ? ` · ${lead.imovel}` : ""}`,
       text: [
         `Nome: ${lead.nome}`,
         `WhatsApp: ${lead.whatsapp}`,

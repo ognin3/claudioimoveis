@@ -32,7 +32,7 @@ export async function generateMetadata({
   const imovel = await buscarImovel(slug);
   if (!imovel) return {};
 
-  const titulo = imovel.seo?.titulo ?? `${imovel.nome} — ${imovel.regiao.nome}`;
+  const titulo = imovel.seo?.titulo ?? `${imovel.nome} em ${imovel.regiao.nome}`;
   const descricao =
     imovel.seo?.descricao ??
     imovel.chamada ??
@@ -75,7 +75,7 @@ export default async function PaginaImovel({
   ].filter(Boolean) as Array<[string, string]>;
 
   return (
-    <article className="pb-20">
+    <article className="ficha-interna pb-20">
       <JsonLd
         dados={{
           "@context": "https://schema.org",
@@ -149,14 +149,15 @@ export default async function PaginaImovel({
             {imovel.regiao.nome}
           </Link>
         </nav>
-        <div className="flex items-end justify-between gap-5">
+        <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-noite-300 text-xs font-semibold tracking-[0.1em] uppercase">
               <span className="text-ouro-400">{rotuloStatus[imovel.status]}</span> ·{" "}
               {imovel.construtora.nome}
             </p>
-            <h1 className="mt-3 text-[length:var(--text-h1)] leading-tight font-normal">
-              {imovel.nome}
+            <h1 className="titulo-interno mt-3">
+              {imovel.nome.slice(0, imovel.nome.lastIndexOf(" ") + 1)}
+              <em>{imovel.nome.slice(imovel.nome.lastIndexOf(" ") + 1)}</em>
             </h1>
           </div>
           <div className="flex shrink-0 items-center gap-4">
@@ -178,7 +179,7 @@ export default async function PaginaImovel({
       </div>
 
       {/* Galeria */}
-      <div className="container-site mt-7">
+      <div className="container-site galeria-interna mt-7">
         <GaleriaImovel
           capa={imovel.capa}
           galeria={imovel.galeria ?? []}
@@ -189,6 +190,30 @@ export default async function PaginaImovel({
         </p>
       </div>
 
+      <div className="container-site">
+        <dl className="dados-imovel">
+          <div>
+            <dt className="text-noite-300">Configuração</dt>
+            <dd className="text-noite-100 font-medium">
+              {descreverQuartos(imovel.quartos)}
+            </dd>
+          </div>
+          {imovel.areaMin && (
+            <div>
+              <dt className="text-noite-300">Área</dt>
+              <dd className="text-noite-100 font-medium">
+                {imovel.areaMin === imovel.areaMax
+                  ? `${imovel.areaMin} m²`
+                  : `${imovel.areaMin} a ${imovel.areaMax} m²`}
+              </dd>
+            </div>
+          )}
+          <div>
+            <dt className="text-noite-300">Região</dt>
+            <dd className="text-noite-100 font-medium">{imovel.regiao.nome}</dd>
+          </div>
+        </dl>
+      </div>
       <div className="container-site mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_23rem] xl:gap-20">
         {/* Coluna de conteudo */}
         <div className="min-w-0">
@@ -248,7 +273,7 @@ export default async function PaginaImovel({
                   <PlantaAmpliavel
                     key={p.url}
                     imagem={p}
-                    alt={p.alt ?? `${imovel.nome} — planta ${i + 1}`}
+                    alt={p.alt ?? `${imovel.nome}, planta ${i + 1}`}
                     rotulo={p.rotulo ?? `Planta ${i + 1}`}
                   />
                 ))}
@@ -311,28 +336,6 @@ export default async function PaginaImovel({
         {/* Coluna de conversao — sticky no desktop */}
         <aside id="condicoes" className="min-w-0">
           <div className="top-24 space-y-4 [@media(min-width:64rem)_and_(min-height:65rem)]:sticky">
-            <dl className="border-noite-800 bg-noite-900 space-y-2 rounded-[length:var(--radius-card)] border p-5 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-noite-500">Tipologias</dt>
-                <dd className="text-noite-100 font-medium">
-                  {descreverQuartos(imovel.quartos)}
-                </dd>
-              </div>
-              {imovel.areaMin && (
-                <div className="flex justify-between gap-4">
-                  <dt className="text-noite-500">Área</dt>
-                  <dd className="text-noite-100 font-medium">
-                    {imovel.areaMin === imovel.areaMax
-                      ? `${imovel.areaMin} m²`
-                      : `${imovel.areaMin} a ${imovel.areaMax} m²`}
-                  </dd>
-                </div>
-              )}
-              <div className="flex justify-between gap-4">
-                <dt className="text-noite-500">Região</dt>
-                <dd className="text-noite-100 font-medium">{imovel.regiao.nome}</dd>
-              </div>
-            </dl>
             <LeadForm
               compacto
               imovel={{

@@ -1,7 +1,7 @@
 import { site } from "@/lib/site";
 
 export function Marca() {
-  const [nome, profissao] = site.nome.split(" ");
+  const [nome, complemento] = site.nome.split(" ");
   return (
     <span className="text-noite-50 inline-flex items-center gap-2.5">
       <svg
@@ -19,7 +19,7 @@ export function Marca() {
           {nome}{" "}
         </span>
         <span className="text-ouro-300 mt-1 pl-[.32em] text-[.56rem] font-bold tracking-[.32em] uppercase sm:text-[.64rem]">
-          {profissao}
+          {complemento}
         </span>
       </span>
     </span>

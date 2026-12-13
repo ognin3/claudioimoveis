@@ -23,20 +23,34 @@ const links = [
 export function Header() {
   const caminho = usePathname();
   const [menuAberto, setMenuAberto] = useState(false);
-  const [rolou, setRolou] = useState(false);
+  const [foraDaCapa, setForaDaCapa] = useState(false);
+  const [emRegioes, setEmRegioes] = useState(false);
   const favoritos = useFavoritos();
 
   useEffect(() => {
-    function aoRolar() {
-      setRolou(window.scrollY > 32);
-    }
-    aoRolar();
-    window.addEventListener("scroll", aoRolar, { passive: true });
-    return () => window.removeEventListener("scroll", aoRolar);
-  }, []);
+    if (caminho !== "/") return;
+    // A vitrine continua sob o menu enquanto a rolagem troca os imóveis.
+    const capa = document.querySelector(".abertura .paisagem");
+    const regioes = document.getElementById("regioes");
+    const observador = new IntersectionObserver(
+      ([entrada]) => setForaDaCapa(!entrada.isIntersecting),
+      { rootMargin: "-84px 0px 0px" },
+    );
+    const guia = new IntersectionObserver(
+      ([entrada]) => setEmRegioes(entrada.isIntersecting),
+      { rootMargin: "-84px 0px -50% 0px" },
+    );
+    if (capa) observador.observe(capa);
+    if (regioes) guia.observe(regioes);
+    return () => {
+      observador.disconnect();
+      guia.disconnect();
+    };
+  }, [caminho]);
 
+  const atual = caminho === "/" && emRegioes ? "/#regioes" : caminho;
   const ativo = (href: string) =>
-    caminho === href ||
+    atual === href ||
     (href === "/imoveis" &&
       (caminho.startsWith("/imovel/") || caminho.startsWith("/imoveis/")));
 
@@ -44,8 +58,8 @@ export function Header() {
     <header
       className={cn(
         "site-header fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300",
-        caminho === "/" && !rolou
-          ? "border-white/15"
+        caminho === "/" && !foraDaCapa
+          ? "border-transparent bg-transparent"
           : "bg-noite-950/95 border-white/10 backdrop-blur-lg",
       )}
     >
@@ -58,7 +72,7 @@ export function Header() {
       <div className="container-site flex h-[4.5rem] items-center justify-between gap-2 sm:h-21">
         <Link href="/" className="flex shrink-0">
           <Marca />
-          <span className="sr-only"> — página inicial</span>
+          <span className="sr-only">, página inicial</span>
         </Link>
         <nav
           className="hidden items-center gap-7 lg:flex lg:pl-16 xl:gap-10"

@@ -1,3 +1,4 @@
+import "./internas.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MetaPixel } from "@/components/conversao/MetaPixel";

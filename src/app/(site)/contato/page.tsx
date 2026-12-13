@@ -1,5 +1,8 @@
+import { Panorama } from "@/components/ui/Panorama";
+import { buscarImoveis } from "@/lib/sanity/fetch";
+import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
 import type { Metadata } from "next";
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import { LeadForm } from "@/components/conversao/LeadForm";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { site } from "@/lib/site";
@@ -8,7 +11,7 @@ import { linkWhatsApp } from "@/lib/whatsapp";
 export const metadata: Metadata = {
   title: "Contato",
   description:
-    "Fale diretamente com Cláudio Corretor sobre apartamentos e lançamentos no Rio de Janeiro.",
+    "Fale diretamente com o Cláudio sobre apartamentos e lançamentos no Rio de Janeiro.",
   alternates: { canonical: "/contato" },
   openGraph: {
     type: "website",
@@ -16,24 +19,28 @@ export const metadata: Metadata = {
     siteName: site.nome,
     title: "Contato",
     description:
-      "Fale diretamente com Cláudio Corretor sobre apartamentos e lançamentos no Rio de Janeiro.",
+      "Fale diretamente com o Cláudio sobre apartamentos e lançamentos no Rio de Janeiro.",
     url: "/contato",
     images: [{ url: "/opengraph-image", alt: site.nome }],
   },
 };
 
-export default function PaginaContato() {
+export default async function PaginaContato() {
+  const imoveis = await buscarImoveis();
+  const vista =
+    imoveis.find((item) => item.slug === "the-pier-residencial") ?? imoveis[0];
   return (
-    <section className="relative isolate overflow-hidden pt-14 pb-24 sm:pt-20 sm:pb-32">
+    <section className="capa-interna contato-interno">
+      <Panorama foto={vista?.capa?.url} prioridade />
       <div className="container-site grid gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
         <ScrollReveal variante="esquerda">
           <p className="eyebrow">Contato</p>
-          <h1 className="mt-5 text-[length:var(--text-display)] leading-[1.06] font-normal">
+          <h1 className="titulo-interno mt-5">
             Fale com o <em className="text-ouro-300">Cláudio</em>
           </h1>
-          <p className="text-noite-300 mt-7 max-w-xl text-lg leading-relaxed">
-            Conte o que você procura. O Cláudio responde pessoalmente, confere as opções
-            disponíveis e ajuda a entender entrada, subsídio e financiamento.
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/90">
+            Qual bairro combina com a sua rotina? Conte o que você procura e eu ajudo a
+            comparar imóveis e simular as parcelas.
           </p>
 
           <address className="mt-10 grid gap-3 not-italic">
@@ -41,13 +48,13 @@ export default function PaginaContato() {
               href={linkWhatsApp()}
               target="_blank"
               rel="noopener noreferrer"
-              className="motion-card border-noite-800 bg-noite-900 flex min-h-20 items-center gap-4 rounded-2xl border px-5"
+              className="canal flex min-h-20 items-center gap-4"
             >
-              <span className="bg-ouro-950 text-ouro-400 grid size-10 shrink-0 place-items-center rounded-xl">
-                <MessageCircle className="size-5" aria-hidden />
+              <span className="bg-ouro-300 text-noite-950 grid size-12 shrink-0 place-items-center rounded-full">
+                <IconeWhatsApp className="size-6" />
               </span>
               <span>
-                <span className="text-noite-500 block text-xs">WhatsApp</span>
+                <span className="block text-sm text-white/85">WhatsApp</span>
                 <span className="text-noite-100 font-sans font-semibold">
                   {site.whatsappExibicao}
                 </span>
@@ -55,13 +62,13 @@ export default function PaginaContato() {
             </a>
             <a
               href={`mailto:${site.email}`}
-              className="motion-card border-noite-800 bg-noite-900 flex min-h-20 items-center gap-4 rounded-2xl border px-5"
+              className="canal flex min-h-20 items-center gap-4"
             >
-              <span className="bg-ouro-950 text-ouro-400 grid size-10 place-items-center rounded-xl">
-                <Mail className="size-5" aria-hidden />
+              <span className="bg-ouro-300 text-noite-950 grid size-12 shrink-0 place-items-center rounded-full">
+                <Mail className="size-6" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="text-noite-500 block text-xs">E-mail</span>
+                <span className="block text-sm text-white/85">E-mail</span>
                 <span className="text-noite-100 block font-sans text-sm font-semibold break-all sm:text-base">
                   {site.email}
                 </span>
@@ -69,13 +76,13 @@ export default function PaginaContato() {
             </a>
           </address>
 
-          <p className="text-noite-300 mt-7 font-sans text-sm">
+          <p className="mt-7 font-sans text-sm text-white/90">
             {site.creci} · Atendimento no Rio e região
           </p>
         </ScrollReveal>
 
         <ScrollReveal atraso={120} variante="escala">
-          <LeadForm className="bg-noite-900/85 shadow-[var(--shadow-lift)] backdrop-blur" />
+          <LeadForm className="bg-noite-950/95 shadow-[var(--shadow-lift)]" />
         </ScrollReveal>
       </div>
     </section>

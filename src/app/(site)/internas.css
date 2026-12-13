@@ -1,0 +1,274 @@
+/* A mesma combinação tipográfica da vitrine com escala própria para cada rota. */
+.titulo-interno {
+  font: 510 clamp(2.55rem, 5vw, 5rem)/1.04 var(--font-sans);
+  color: var(--color-noite-50);
+  letter-spacing: -0.067em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.titulo-interno em,
+.perfil + section em {
+  font: italic 400 1.09em/1 var(--font-display);
+  color: var(--color-ouro-300);
+  letter-spacing: -0.055em;
+}
+.capa-interna {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--color-noite-900);
+  color: #fff;
+}
+.panorama {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.panorama img {
+  object-position: 55% 43%;
+}
+.panorama::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0b0d0ef2, #10131799 46%, #14131712 84%),
+    linear-gradient(0deg, #101110d9, transparent 75%);
+}
+.catalogo-interno .capa-interna {
+  padding: clamp(1.35rem, 3vw, 3rem);
+  border-radius: 1.15rem;
+  display: grid;
+  align-content: space-between;
+  gap: clamp(2.25rem, 5vw, 5rem);
+}
+.capa-catalogo .link-seta {
+  padding: 0.7rem 1.1rem;
+  border: 1px solid #ffebc085;
+  background: #111c;
+  border-radius: 2rem;
+  color: var(--color-ouro-200);
+}
+.capa-catalogo .titulo-interno {
+  font-size: clamp(2.45rem, 4.6vw, 4.8rem);
+}
+.capa-regiao .titulo-interno span {
+  display: block;
+  font-size: 0.59em;
+  letter-spacing: -0.045em;
+  margin-bottom: 0.2em;
+}
+.capa-regiao .titulo-interno em {
+  font-size: 1.23em;
+}
+.catalogo-interno .cartao-imovel,
+.ficha-interna .cartao-imovel {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+:is(.catalogo-interno, .ficha-interna) .cartao-imovel > div:first-child {
+  border-radius: 0.9rem;
+}
+:is(.catalogo-interno, .ficha-interna) .cartao-imovel > div:last-child {
+  padding: 1.3rem 0.15rem;
+}
+:is(.catalogo-interno, .ficha-interna) .cartao-imovel :is(h2, h3) {
+  font-size: clamp(1.55rem, 1.95vw, 2rem);
+  font-weight: 400;
+  line-height: 1.12;
+}
+.perfil,
+.retorno {
+  background: radial-gradient(ellipse at 78% 40%, #c8a56c1f, transparent 55%);
+}
+.perfil .titulo-interno,
+.contato-interno .titulo-interno {
+  font-size: clamp(3.5rem, 6vw, 6.1rem);
+}
+.perfil .titulo-interno em,
+.contato-interno .titulo-interno em {
+  display: block;
+  font-size: 1.25em;
+}
+.retrato {
+  border-radius: 50% 50% 1rem 1rem / 40% 40% 1rem 1rem;
+  box-shadow: 0 30px 70px #0004;
+}
+.subtitulo {
+  font-size: clamp(2.4rem, 3.6vw, 3.95rem);
+}
+.etapas h3 {
+  font: 400 clamp(1.45rem, 2vw, 2.15rem)/1.15 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.convite,
+.contato-interno {
+  padding-block: clamp(4rem, 8vw, 9rem);
+}
+.convite .titulo-interno {
+  max-width: 13ch;
+}
+.convite .titulo-interno em {
+  display: block;
+}
+.contato-interno {
+  padding-block: clamp(3rem, 5vw, 6rem);
+}
+.contato-interno .panorama::after {
+  background:
+    linear-gradient(105deg, #0d1012f5 0%, #151316a6 61%, #120c0a44),
+    linear-gradient(0deg, #101110, transparent 75%);
+}
+.contato-interno address {
+  max-width: 27rem;
+  gap: 0;
+}
+.canal {
+  border-top: 1px solid #ffffff38;
+  transition: transform 0.4s var(--ease-smooth-out);
+}
+.canal:last-child {
+  border-bottom: 1px solid #ffffff38;
+}
+.canal:is(:hover, :focus-visible) {
+  transform: translateX(0.45rem);
+}
+.contato-interno form > div:first-child > p:first-child {
+  font-size: clamp(1.75rem, 2.5vw, 2.6rem);
+  letter-spacing: -0.035em;
+  font-weight: 400;
+}
+.ficha-interna .titulo-interno {
+  font-size: clamp(2.35rem, 4.6vw, 4.9rem);
+  max-width: 24ch;
+}
+.ficha-interna h2 {
+  font: 410 clamp(1.85rem, 3vw, 3.15rem)/1.12 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.ficha-interna a[href="#condicoes"] {
+  border-radius: 5rem;
+}
+.dados-imovel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.7rem 7%;
+  padding-block: clamp(1.5rem, 3vw, 3rem);
+  border-bottom: 1px solid var(--color-noite-700);
+}
+.dados-imovel dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.dados-imovel dd {
+  color: var(--color-ouro-300);
+  font: italic 400 clamp(1.6rem, 3vw, 3.1rem)/1.1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.privacidade .titulo-interno {
+  font-size: clamp(2.5rem, 4.25vw, 4.3rem);
+}
+.privacidade section {
+  padding-bottom: 1.65rem;
+  border-bottom: 1px solid var(--color-noite-700);
+}
+.privacidade h2 {
+  font: 450 1.65rem/1.2 var(--font-display);
+  margin-bottom: 0.7rem;
+}
+@media (min-width: 64rem) {
+  .privacidade {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    align-items: start;
+    gap: 8%;
+  }
+  .privacidade > :first-child {
+    position: sticky;
+    top: 9rem;
+  }
+  .privacidade > :last-child {
+    margin: 0;
+  }
+}
+@media (width < 48rem) {
+  .capa-catalogo {
+    min-height: 11rem;
+    align-items: end;
+  }
+  .capa-catalogo h1 em {
+    display: block;
+  }
+  .capa-interna .panorama::after {
+    background: linear-gradient(10deg, #090b0dfc, #101315b8 62%, #18141066);
+  }
+  .contato-interno .panorama {
+    bottom: auto;
+    height: 42rem;
+    mask-image: linear-gradient(black 65%, transparent);
+  }
+  .ficha-interna h1 {
+    hyphens: auto;
+  }
+  .dados-imovel dt {
+    font-size: 0.63rem;
+  }
+  .dados-imovel dd {
+    font-size: 1.5rem;
+  }
+  .capa-regiao .titulo-interno em {
+    font-size: 1em;
+  }
+}
+@keyframes fundo-interno {
+  from {
+    transform: translateY(-6%) scale(1.15);
+  }
+  to {
+    transform: translateY(6%) scale(1.15);
+  }
+}
+@keyframes abre-galeria {
+  from {
+    clip-path: inset(0 5% 15% round 1.2rem);
+  }
+  to {
+    clip-path: inset(0 round 1rem);
+  }
+}
+@keyframes entra-titulo {
+  from {
+    transform: translateY(1.3rem);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .titulo-interno {
+    animation: entra-titulo 0.72s var(--ease-smooth-out);
+  }
+  .galeria-interna > div:first-child {
+    animation: abre-galeria 0.84s var(--ease-smooth-out);
+  }
+  @supports (animation-timeline: view()) {
+    .panorama img,
+    .retrato img {
+      animation: fundo-interno linear both;
+      animation-timeline: view();
+    }
+    .dados-imovel > div,
+    .etapas li,
+    .privacidade section,
+    .ficha-interna section > h2 {
+      animation: entra-titulo linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}

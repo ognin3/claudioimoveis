@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 
 export default function PaginaPrivacidade() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-      <h1 className="text-noite-50 text-[length:var(--text-h1)] font-semibold">Política de privacidade</h1>
+    <div className="privacidade container-site py-16">
+      <div><p className="eyebrow">{site.nome}</p><h1 className="titulo-interno mt-4">Política de <em>privacidade</em></h1></div>
       <div className="text-noite-300 mt-8 space-y-6 leading-relaxed">
         <section>
           <h2 className="text-noite-50 text-lg font-semibold">Contato solicitado por você</h2>
@@ -43,7 +43,7 @@ export default function PaginaPrivacidade() {
           <h2 className="text-noite-50 text-lg font-semibold">Seus direitos e retenção</h2>
           <p className="mt-2">Para solicitar acesso, correção, exclusão, revogar o contato ou esclarecer compartilhamentos necessários a uma negociação, escreva para <a href={`mailto:${site.email}`} className="text-ouro-400 underline underline-offset-2">{site.email}</a>. Não há exclusão automática de cadastros por prazo implementada neste formulário; pedidos precisam ser tratados pelo responsável. Os prazos de retenção, as bases legais e os procedimentos de atendimento devem ser confirmados com o responsável antes da operação de campanhas.</p>
         </section>
-        <p className="text-noite-400 border-noite-800 border-t pt-6 text-sm">{site.nome} — {site.creci}</p>
+        <p className="text-noite-400 border-noite-800 border-t pt-6 text-sm">{site.nome} · {site.creci}</p>
       </div>
     </div>
   );

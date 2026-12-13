@@ -48,8 +48,8 @@ export const regiao = defineType({
       type: "text",
       rows: 5,
       description:
-        "Aparece na página da região e ajuda no Google. Escreva original — " +
-        "copiar o texto da construtora gera conteúdo duplicado.",
+        "Aparece na página da região e ajuda no Google. Escreva um texto original. Evite " +
+        "copiar a descrição da construtora.",
     }),
     defineField({
       name: "imagem",
