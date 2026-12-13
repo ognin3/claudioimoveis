@@ -1,0 +1,537 @@
+/* Cartão-postal do Rio */
+.abertura {
+  background: #101110;
+  color: #fffaf0;
+  border-bottom: 1px solid #ffffff24;
+}
+.palco {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  padding-top: 6rem;
+  min-height: clamp(45rem, 100svh, 67rem);
+}
+.cena {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-area: 1/1/2/-1;
+  align-self: stretch;
+}
+.paisagem,
+.paisagem::after {
+  position: absolute;
+  inset: 0;
+}
+.paisagem {
+  z-index: -1;
+  overflow: hidden;
+}
+.paisagem img {
+  object-position: 58% 44%;
+}
+.paisagem::after {
+  content: "";
+  background:
+    linear-gradient(
+      180deg,
+      #0c1014c7,
+      transparent 26%,
+      transparent 56%,
+      #0c0f11bf 81%,
+      #101110 100%
+    ),
+    linear-gradient(90deg, #0b1015df, #10151a8c 35%, transparent 64%);
+}
+.manchete {
+  align-self: center;
+  padding-block: clamp(3rem, 6vh, 6rem);
+}
+.manchete .eyebrow {
+  color: #ffdf9f;
+}
+.titulo-capa {
+  margin: 1.8rem 0 2.6rem;
+  font-size: min(9.8vw, 15.5svh, 9.25rem);
+  letter-spacing: -0.066em;
+  word-spacing: 0.075em;
+  line-height: 0.99;
+  width: fit-content;
+  text-shadow: 0 3px 40px #100d0a26;
+}
+.titulo-capa span {
+  font: 600 1em/0.98 var(--font-sans);
+  display: block;
+  margin-left: -0.045em;
+}
+.titulo-capa em {
+  position: relative;
+  display: block;
+  width: fit-content;
+  color: #ffda94;
+  font-size: 1.32em;
+  line-height: 0.95;
+  font-weight: 390;
+  letter-spacing: -0.055em;
+  word-spacing: normal;
+  margin-left: 0.11em;
+}
+.titulo-capa svg {
+  position: absolute;
+  width: 103%;
+  left: -4%;
+  top: 94%;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.resumo {
+  color: #fffaf1;
+  font-size: clamp(1rem, 1.27vw, 1.2rem);
+  line-height: 1.58;
+  max-width: 26em;
+  font-weight: 500;
+  text-shadow: 0 1px 5px #0007;
+}
+.selo-rio {
+  position: absolute;
+  right: max(4%, (100% - 86rem) / 2);
+  top: clamp(7.5rem, 16svh, 12rem);
+  width: clamp(7rem, 10.2vw, 10rem);
+  color: #fff2d3;
+  filter: drop-shadow(0 1px 4px #321a08a6);
+  pointer-events: none;
+}
+.selo-rio text {
+  transform-origin: center;
+  transform: rotate(12deg);
+}
+.navegacao-cenas {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: clamp(1rem, 3vw, 4rem);
+  align-items: center;
+  margin: 0 0 1.65rem auto;
+}
+.legenda {
+  max-width: 18rem;
+}
+.explorar {
+  grid-area: 1/1;
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 1.65rem;
+}
+.explorar span {
+  border: 1px solid #ffdc92a8;
+  color: #ffdc92;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.explorar:hover span {
+  background: #ffdc92;
+  color: #101110;
+}
+.abertura .busca {
+  grid-column: 1/-1;
+  align-self: end;
+}
+.abertura .busca button {
+  border-radius: 5rem;
+  background: #ffd58b;
+}
+.abertura .busca button:hover {
+  background: #ffe5af;
+}
+@media (min-width: 68.01rem) {
+  .palco {
+    grid-template-rows: 1fr auto;
+  }
+  .abertura .busca {
+    padding-block: 1.5rem 1.8rem;
+  }
+}
+/* Seleção em duas colunas e guia de bairros */
+.selecao,
+.guia {
+  padding-block: clamp(4.5rem, 8vw, 9rem);
+}
+.cabecalho-secao {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 4vw, 4rem);
+}
+.cabecalho-secao h2 {
+  margin-top: 1.1rem;
+  font: 520 clamp(2.5rem, 5.5vw, 5.3rem)/1.1 var(--font-sans);
+  letter-spacing: -0.069em;
+  text-wrap: pretty;
+}
+.cabecalho-secao em {
+  font: italic 400 1.15em/1 var(--font-display);
+  color: var(--color-ouro-300);
+  letter-spacing: -0.05em;
+}
+.editorial {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.25rem, 5vw, 5.5rem);
+  padding-bottom: 7rem;
+}
+.editorial .cartao-imovel {
+  border: 0;
+  border-radius: 0;
+  height: auto;
+  background: none;
+}
+.editorial .cartao-imovel:nth-child(even) {
+  position: relative;
+  top: 7rem;
+}
+.editorial .cartao-imovel > div:first-child {
+  border-radius: 0.65rem;
+}
+.editorial .cartao-imovel > div:last-child {
+  padding: 1.35rem 0 0;
+}
+.editorial h3 {
+  font-size: clamp(1.6rem, 2.4vw, 2.6rem);
+  line-height: 1.1;
+}
+.editorial h3 svg {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+.orla {
+  overflow: hidden;
+  padding-block: 1.75vw;
+  border-block: 1px solid #f6d6993b;
+}
+.orla div {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  font: italic 350 clamp(3rem, 6.8vw, 8rem)/1.1 var(--font-display);
+  color: #d2b37f;
+  letter-spacing: -0.048em;
+}
+.orla span::before {
+  content: "✳";
+  display: inline-block;
+  margin: 0 0.75em;
+  font: 0.57em/1 var(--font-sans);
+  vertical-align: middle;
+}
+.bairros {
+  position: relative;
+  padding-left: 54%;
+  min-height: 26rem;
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.bairro {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid #ffffff30;
+  padding: 1.25rem 0;
+}
+.bairro:first-child {
+  border-top: 1px solid #ffffff30;
+}
+.bairro h3 {
+  font-size: clamp(1.4rem, 2.25vw, 2.4rem);
+  line-height: 1.1;
+  transition: transform 0.4s;
+}
+.bairro svg {
+  width: 1.3rem;
+  flex-shrink: 0;
+}
+.bairro .total {
+  margin-left: auto;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.ordem {
+  color: var(--color-ouro-400);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.vista {
+  position: absolute;
+  inset: 0 50% 0 0;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--color-noite-800);
+}
+@media (min-width: 48rem) {
+  .bairro:not(:first-child) .vista {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .bairro:is(:hover, :focus-visible) .vista {
+    z-index: 1;
+    opacity: 1;
+  }
+  .bairro:is(:hover, :focus-visible) h3 {
+    color: var(--color-ouro-300);
+    transform: translateX(0.4rem);
+  }
+}
+@media (max-width: 68rem) {
+  .palco {
+    grid-template-rows: 1fr auto;
+  }
+  .titulo-capa {
+    font-size: 10vw;
+  }
+  .resumo {
+    max-width: 47vw;
+  }
+  .selo-rio {
+    right: 2.5%;
+  }
+  .paisagem img {
+    object-position: 60% center;
+  }
+  .contador {
+    display: none;
+  }
+}
+@media (width < 48rem) {
+  .palco {
+    min-height: 0;
+    padding-top: 4.5rem;
+  }
+  .cena {
+    min-height: clamp(31rem, 74svh, 44rem);
+    grid-template-rows: 1fr auto;
+  }
+  .paisagem {
+    bottom: 14rem;
+  }
+  .paisagem img {
+    object-position: 64% 40%;
+  }
+  .paisagem::after {
+    background:
+      linear-gradient(
+        180deg,
+        #080c13c4,
+        transparent 33%,
+        #0a0e1255 48%,
+        #101110e6 87%,
+        #101110
+      ),
+      linear-gradient(90deg, #0c101384, transparent 80%);
+  }
+  .manchete {
+    align-self: end;
+    padding: 6.5rem 0 1.5rem;
+  }
+  .titulo-capa {
+    font-size: min(17vw, 5.6rem);
+    margin: 1rem 0 1.65rem;
+  }
+  .resumo {
+    max-width: 26rem;
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+  .selo-rio {
+    top: 6rem;
+    right: 1rem;
+    width: 5.8rem;
+  }
+  .explorar {
+    display: none;
+  }
+  .navegacao-cenas {
+    margin: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .editorial {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 0;
+  }
+  .editorial .cartao-imovel:nth-child(even) {
+    top: 0;
+  }
+  .editorial .cartao-imovel > div:last-child {
+    padding-top: 1rem;
+  }
+  .cabecalho-secao {
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .bairros {
+    padding: 0;
+    min-height: 0;
+  }
+  .bairro {
+    gap: 0.75rem;
+    padding: 1rem 0;
+  }
+  .bairro h3 {
+    font-size: clamp(1.15rem, 5.3vw, 1.6rem);
+  }
+  .bairro .total {
+    font-size: 0.75rem;
+  }
+  .ordem {
+    display: none;
+  }
+  .vista {
+    position: relative;
+    inset: auto;
+    width: 20%;
+    aspect-ratio: 1.12;
+    flex-shrink: 0;
+  }
+  .orla {
+    padding-block: 1rem;
+  }
+}
+@media (min-width: 40rem) and (width < 48rem) {
+  .paisagem {
+    bottom: 8rem;
+  }
+  .busca {
+    margin-top: 1.5rem;
+  }
+}
+
+@keyframes aproxima {
+  from {
+    transform: scale(1.075);
+  }
+}
+@keyframes ascende {
+  from {
+    transform: translateY(0.32em);
+  }
+}
+@keyframes assina {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes aponta {
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes horizonte {
+  to {
+    transform: translateY(24%) scale(1.08);
+  }
+}
+@keyframes carimbo {
+  to {
+    transform: rotate(162deg);
+  }
+}
+@keyframes desfila {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100vw - 100%));
+  }
+}
+@keyframes chega {
+  from {
+    transform: translateY(4rem);
+    opacity: 0.45;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes revela-vista {
+  from {
+    clip-path: inset(0 12% 12% 0 round 0.65rem);
+  }
+  to {
+    clip-path: inset(0 round 0.65rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paisagem img {
+    animation: aproxima 1.15s var(--ease-smooth-out) both;
+  }
+  .titulo-capa span {
+    animation: ascende 0.75s var(--ease-smooth-out) backwards;
+  }
+  .titulo-capa em {
+    animation: ascende 1s 0.08s var(--ease-smooth-out) backwards;
+  }
+  .titulo-capa path {
+    stroke-dasharray: 1;
+    animation: assina 1s 0.35s ease-out backwards;
+  }
+  .explorar svg {
+    animation: aponta 1.5s 3 ease-in-out;
+  }
+  @supports (animation-timeline: view()) {
+    .abertura {
+      view-timeline-name: --capa;
+    }
+    .paisagem picture {
+      animation: horizonte linear both;
+      animation-timeline: --capa;
+      animation-range: exit 0% exit 100%;
+    }
+    .selo-rio text {
+      animation: carimbo linear both;
+      animation-timeline: --capa;
+      animation-range: exit 0% exit 55%;
+    }
+    .orla {
+      view-timeline-name: --avenida;
+    }
+    .orla div {
+      animation: desfila linear both;
+      animation-timeline: --avenida;
+      animation-range: cover 0% cover 100%;
+    }
+    .cabecalho-secao,
+    .editorial article,
+    .bairro {
+      animation: chega linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 34%;
+    }
+    @media (min-width: 48rem) {
+      /* A foto é posicionada em relação à lista, nunca à linha. */
+      .bairro {
+        animation: none;
+      }
+      .bairros {
+        animation: revela-vista linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+}

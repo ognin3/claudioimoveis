@@ -100,8 +100,8 @@ export function GaleriaImovel({
                   src={fotoImovel(img.url, "miniatura")}
                   alt={img.alt ?? ""}
                   fill
-                  sizes="(min-width: 1456px) 424px, (min-width: 768px) 30vw, 1px"
-                  quality={75}
+                  sizes="(min-width: 1456px) and (min-resolution: 1.5dppx) 424px, (min-width: 768px) and (min-resolution: 1.5dppx) 30vw, (min-width: 768px) 640px, 1px"
+                  quality={86}
                   className="motion-gallery-image object-cover"
                 />
                 {i === 1 && (

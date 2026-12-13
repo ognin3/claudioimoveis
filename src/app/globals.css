@@ -236,49 +236,6 @@
   .link-seta:hover svg {
     transform: translateX(4px);
   }
-  .abertura {
-    padding-top: clamp(8rem, 10.8vw, 11rem);
-  }
-  .paisagem {
-    position: absolute;
-    inset: 0 0 2.6rem;
-    z-index: -1;
-    overflow: hidden;
-    background: var(--color-noite-900);
-  }
-  .paisagem::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(
-        180deg,
-        rgb(12 13 13 / 0.85),
-        transparent 32%,
-        transparent 55%,
-        rgb(12 13 13 / 0.54) 77%,
-        var(--color-noite-950)
-      ),
-      linear-gradient(
-        90deg,
-        rgb(10 12 12 / 0.93),
-        rgb(10 12 12 / 0.76) 30%,
-        rgb(10 12 12 / 0.13) 64%,
-        transparent
-      );
-  }
-  .paisagem img {
-    animation: entrada-foto 0.65s ease-out;
-  }
-  .titulo-capa {
-    font-size: clamp(3.75rem, 6.22vw, 6.6rem);
-    font-weight: 410;
-    line-height: 1.01;
-    letter-spacing: -0.012em;
-  }
-  .titulo-capa em {
-    font-weight: 380;
-  }
   .controle-foto {
     display: grid;
     place-items: center;
@@ -303,17 +260,12 @@
     stroke-width: 1.65;
   }
   .busca {
-    margin-top: 1.8rem;
     display: grid;
     align-items: center;
     grid-template-columns: 1.06fr 1fr 1.1fr auto;
     gap: 1.75rem;
-    padding: 1.1rem 1.3rem;
-    border: 1px solid rgb(255 244 219 / 0.18);
-    border-radius: 1.15rem;
-    background: rgb(31 31 29 / 0.93);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 12px 38px -18px rgb(0 0 0 / 0.7);
+    padding: 1.25rem 0;
+    border-top: 1px solid rgb(255 244 219 / 0.35);
   }
   .campo-busca + .campo-busca::before {
     content: "";
@@ -352,7 +304,7 @@
     }
     .busca {
       gap: 0.85rem;
-      padding: 0.9rem;
+      padding: 1rem 0;
     }
     .campo-busca + .campo-busca::before {
       left: -0.425rem;
@@ -365,31 +317,10 @@
     .campo-busca:nth-child(3)::before {
       display: none;
     }
-    .paisagem {
-      bottom: 6rem;
-    }
-    .paisagem::after {
-      background:
-        linear-gradient(
-          180deg,
-          rgb(12 13 13 / 0.72),
-          transparent 23%,
-          rgb(12 13 13 / 0.3) 58%,
-          var(--color-noite-950) 94%
-        ),
-        linear-gradient(90deg, rgb(10 12 12 / 0.8), rgb(10 12 12 / 0.62) 43%, transparent);
-    }
   }
   @media (width < 40rem) {
     .container-site {
       width: calc(100% - 2.5rem);
-    }
-    .abertura {
-      padding-top: 7.2rem;
-    }
-    .titulo-capa {
-      font-size: clamp(2.25rem, 12vw, 4.25rem);
-      line-height: 1.04;
     }
     .titulo-secao {
       font-size: clamp(1.5rem, 6.4vw, 2.2rem);
@@ -409,29 +340,10 @@
       margin-left: 0.4rem;
       width: 1rem;
     }
-    .paisagem {
-      bottom: 9.5rem;
-    }
-    .paisagem::after {
-      background:
-        linear-gradient(
-          180deg,
-          rgb(10 12 12 / 0.75),
-          rgb(10 12 12 / 0.18) 32%,
-          rgb(10 12 12 / 0.33) 50%,
-          var(--color-noite-950) 98%
-        ),
-        linear-gradient(
-          90deg,
-          rgb(10 12 12 / 0.8),
-          rgb(10 12 12 / 0.47) 70%,
-          rgb(10 12 12 / 0.02)
-        );
-    }
     .busca {
       margin-top: 1.25rem;
       grid-template-columns: minmax(0, 1fr);
-      padding: 0.25rem 1rem 1rem;
+      padding: 0.5rem 0 1.25rem;
       gap: 0;
     }
     .campo-busca {
@@ -459,15 +371,6 @@
 .campo-busca select {
   outline: none;
 }
-.motion-hero-item {
-  animation: hero-copy-in 550ms var(--ease-smooth-out) backwards;
-}
-@keyframes entrada-foto {
-  from {
-    transform: scale(1.02);
-  }
-}
-
 .motion-reveal {
   animation-duration: 700ms;
   animation-timing-function: var(--ease-smooth-out);
@@ -579,17 +482,6 @@
   from {
     opacity: 0;
     transform: translateY(-8px);
-  }
-}
-
-@keyframes hero-copy-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--distance-medium));
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 

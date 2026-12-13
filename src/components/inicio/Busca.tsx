@@ -47,7 +47,13 @@ function Campo({
 
 export function Busca({ regioes }: { regioes: RegiaoResumo[] }) {
   return (
-    <Form action="/imoveis" role="search" aria-label="Buscar imóveis" className="busca">
+    <Form
+      action="/imoveis"
+      prefetch={false}
+      role="search"
+      aria-label="Buscar imóveis"
+      className="busca"
+    >
       <Campo nome="regiao" titulo="Localização" Icone={MapPin}>
         <option value="">Todas as regiões</option>
         {[...regioes]

@@ -12,7 +12,7 @@ export function CardImovel({
   imovel,
   prioridade = false,
   nivelTitulo = "h3",
-  sizes = "(min-width: 1400px) 411px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, calc(100vw - 40px)",
+  sizes = "(min-width: 1400px) and (min-resolution: 1.5dppx) 411px, (min-width: 1024px) and (min-resolution: 1.5dppx) 30vw, (min-width: 1024px) 640px, (min-width: 640px) 52vw, calc(100vw - 40px)",
 }: {
   imovel: TipoCard;
   /** Ligar apenas nos primeiros cards visiveis: eles costumam ser o LCP. */
@@ -32,18 +32,16 @@ export function CardImovel({
   const vagas = imovel.vagasMax ?? null;
 
   return (
-    <article className="group border-noite-700/80 bg-noite-900 hover:border-ouro-400/45 relative flex h-full min-w-0 flex-col overflow-hidden rounded-[length:var(--radius-card)] border transition-colors">
+    <article className="cartao-imovel group border-noite-700/80 bg-noite-900 hover:border-ouro-400/45 relative flex h-full min-w-0 flex-col overflow-hidden rounded-[length:var(--radius-card)] border transition-colors">
       <div className="bg-noite-800 relative aspect-[1.64] overflow-hidden">
         <Image
           src={fotoImovel(imovel.capa.url, "cartao")}
           alt={imovel.capa.alt ?? ""}
           fill
           sizes={sizes}
-          placeholder={imovel.capa.lqip ? "blur" : "empty"}
-          blurDataURL={imovel.capa.lqip ?? undefined}
           loading={prioridade ? "eager" : "lazy"}
           fetchPriority={prioridade ? "high" : undefined}
-          quality={75}
+          quality={86}
           className="motion-gallery-image object-cover"
         />
         <div className="absolute top-4 left-4">

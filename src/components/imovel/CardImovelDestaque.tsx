@@ -31,7 +31,7 @@ export function CardImovelDestaque({ imovel }: { imovel: TipoCard }) {
           blurDataURL={imovel.capa.lqip ?? undefined}
           loading="eager"
           fetchPriority="high"
-          quality={80}
+          quality={86}
           className="motion-card-image object-cover"
         />
         <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 font-sans text-xs font-medium text-white backdrop-blur">

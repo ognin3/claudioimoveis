@@ -2,7 +2,9 @@ import { fotoImovel } from "@/lib/sanity/fotos";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata, Route } from "next";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Plus } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Plus } from "lucide-react";
+import "./inicio.css";
+import { SeloRio } from "@/components/inicio/SeloRio";
 import { Vitrine } from "@/components/inicio/Vitrine";
 import { Busca } from "@/components/inicio/Busca";
 import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
@@ -55,7 +57,7 @@ export default async function Home() {
     .flatMap((slug) => {
       const item = porSlug.get(slug);
       if (!item) return [];
-      const foto = item.imagemHero?.url ? item.imagemHero : item.capa;
+      const foto = item.capa;
       return foto?.url ? [{ nome: item.nome, slug, bairro: item.regiao.nome, foto }] : [];
     })
     .slice(0, 3);
@@ -113,92 +115,117 @@ export default async function Home() {
       />
 
       <section className="abertura relative isolate -mt-20">
-        <div className="container-site">
+        <div className="container-site palco">
           <Vitrine cenas={cenas}>
-            <div className="motion-hero-item">
-              <p className="eyebrow text-ouro-300">Minha Casa Minha Vida</p>
-              <h1 className="titulo-capa mt-5">
-                Seu novo lar no <em className="text-ouro-300 block">Rio de Janeiro.</em>
+            <div className="manchete">
+              <p className="eyebrow">Minha Casa Minha Vida</p>
+              <h1 className="titulo-capa">
+                <span>Seu lugar</span>{" "}
+                <em>
+                  no Rio.
+                  <svg viewBox="0 0 440 40" fill="none" aria-hidden>
+                    <path d="M4 35 Q138 -2 404 8 Q453 11 418 16 L276 25" pathLength="1" />
+                  </svg>
+                </em>
               </h1>
-              <p className="text-noite-100 mt-5 max-w-[30rem] text-base leading-relaxed sm:text-lg">
+              <p className="resumo">
                 Apartamentos na planta e prontos para morar no Rio, em Niterói, São
-                Gonçalo e na Baixada Fluminense.
+                Gonçalo e na Baixada.
               </p>
             </div>
+            <SeloRio />
           </Vitrine>
+          <a className="explorar" href="#destaques">
+            <span>
+              <ArrowDown aria-hidden size={19} />
+            </span>
+            Explorar imóveis
+          </a>
           <Busca regioes={regioes} />
         </div>
       </section>
 
       {(destaques.length || imoveis.length) > 0 && (
         <section
-          className="container-site pt-12 sm:pt-16"
+          id="destaques"
+          className="container-site selecao"
           aria-labelledby="titulo-destaques"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="titulo-destaques" className="titulo-secao">
-              Imóveis em destaque
-            </h2>
-            <Link href="/imoveis" className="link-seta shrink-0">
-              Ver todos<span className="hidden sm:inline">&nbsp;os imóveis</span>
-              <ArrowRight aria-hidden />
+          <div className="cabecalho-secao">
+            <div>
+              <p className="eyebrow">Seleção do Cláudio</p>
+              <h2 id="titulo-destaques">
+                Imóveis em <em>destaque</em>
+              </h2>
+            </div>
+            <Link href="/imoveis" className="link-seta">
+              Ver todos os imóveis <ArrowRight aria-hidden />
             </Link>
           </div>
-          <div className="mt-7 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="editorial">
             {(destaques.length ? destaques : imoveis.slice(0, 6)).map((imovel) => (
-              <CardImovel key={imovel.id} imovel={imovel} />
+              <CardImovel
+                key={imovel.id}
+                imovel={imovel}
+                sizes="(min-width: 1024px) and (max-resolution: 1.49dppx) 828px, (min-width: 1456px) 612px, (min-width: 768px) 44vw, calc(100vw - 40px)"
+              />
             ))}
           </div>
         </section>
       )}
 
+      <div className="orla" aria-hidden>
+        <div>
+          {["Rio de Janeiro", "Niterói", "São Gonçalo", "Baixada Fluminense"].map(
+            (nome) => (
+              <span key={nome}>{nome}</span>
+            ),
+          )}
+        </div>
+      </div>
       <section
         id="regioes"
-        className="container-site my-20 md:my-28"
+        className="container-site guia"
         aria-labelledby="titulo-regioes"
       >
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="cabecalho-secao">
           <div>
-            <p className="eyebrow">Rio de Janeiro e região</p>
-            <h2 id="titulo-regioes" className="titulo-secao mt-4">
-              Onde você quer morar?
+            <p className="eyebrow">Guia de regiões</p>
+            <h2 id="titulo-regioes">
+              Onde você quer <em>morar?</em>
             </h2>
           </div>
           <Link href="/imoveis" className="link-seta">
-            Explorar o catálogo
-            <ArrowRight aria-hidden />
+            Explorar o catálogo <ArrowRight aria-hidden />
           </Link>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
-          {regioesDestaque.map((r) => {
+        <div className="bairros">
+          {regioesDestaque.map((r, i) => {
             const foto = imoveis.find(
-              (i) => i.regiao.slug === r.slug && i.capa?.url,
+              (item) => item.regiao.slug === r.slug && item.capa?.url,
             )?.capa;
             return (
-              <Link
-                href={`/imoveis/${r.slug}` as Route}
-                key={r.slug}
-                className="group bg-noite-800 relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-2xl p-4 sm:aspect-video sm:p-6"
-              >
-                {foto && (
-                  <Image
-                    src={fotoImovel(foto.url, "cartao")}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1400px) 414px, (min-width: 768px) 30vw, 48vw"
-                    quality={75}
-                    className="motion-gallery-image -z-20 object-cover"
-                  />
-                )}
-                <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/95 via-black/50 to-black/5" />
-                <ArrowUpRight
-                  className="group-hover:bg-ouro-300 group-hover:text-noite-950 absolute top-3 right-3 size-8 rounded-full border border-white/35 bg-black/45 p-1.5 text-white transition"
-                  aria-hidden
-                />
-                <h3 className="text-xl leading-tight sm:text-3xl">{r.nome}</h3>
-                <p className="text-noite-100 mt-1 text-xs sm:text-sm">
+              <Link href={`/imoveis/${r.slug}` as Route} key={r.slug} className="bairro">
+                <span className="vista">
+                  {foto && (
+                    <Image
+                      src={fotoImovel(foto.url, "cartao")}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1456px) 640px, (min-width: 768px) 46vw, 20vw"
+                      quality={86}
+                      className="object-cover"
+                    />
+                  )}
+                </span>
+                <span aria-hidden className="ordem">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3>{r.nome}</h3>
+                <span className="total">
                   {r.total} {r.total === 1 ? "imóvel" : "imóveis"}
-                </p>
+                </span>
+                <ArrowUpRight aria-hidden />
               </Link>
             );
           })}

@@ -30,7 +30,7 @@ export function fotoImovel(src: string, uso: Uso) {
   const pequena = uso === "cartao" || uso === "miniatura";
   if (uso === "cartao") enquadrar(url, 1.64);
   if (uso === "celular") enquadrar(url, 0.9, 0.68);
-  url.searchParams.set("sharp", pequena ? "15" : "17");
+  url.searchParams.set("sharp", pequena ? "18" : "17");
   url.searchParams.set("fit", pequena ? "max" : "clip");
   return url.toString();
 }

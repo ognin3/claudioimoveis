@@ -50,8 +50,8 @@ const nextConfig = {
   images: {
     // AVIF primeiro: os renders dos books e as fotos da Cury sao pesados.
     formats: ["image/avif", "image/webp"],
-    // Cartões e vitrine usam 75, galeria 80 e plantas 90. O zoom usa a URL do CDN.
-    qualities: [75, 80, 90],
+    // Miniaturas usam 86, galeria e vitrine 80 e plantas 90. O zoom usa a URL do CDN.
+    qualities: [75, 80, 86, 90],
     loader: "custom",
     loaderFile: "./src/lib/sanity/image-loader.ts",
     remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],

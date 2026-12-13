@@ -67,6 +67,7 @@ export function Header() {
           {links.map(({ href, rotulo }) => (
             <Link
               key={href}
+              prefetch={false}
               href={href}
               aria-current={ativo(href) ? "page" : undefined}
               className={cn(
@@ -81,6 +82,7 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-1 sm:gap-3">
           <Link
+            prefetch={false}
             href="/imoveis?favoritos=1"
             aria-label={`Meus favoritos (${favoritos.size})`}
             title="Meus favoritos"
@@ -118,6 +120,7 @@ export function Header() {
         <nav aria-label="Navegação mobile" className="divide-noite-700 divide-y">
           {links.map(({ href, rotulo }) => (
             <Link
+              prefetch={false}
               href={href}
               key={href}
               onClick={() => setMenuAberto(false)}

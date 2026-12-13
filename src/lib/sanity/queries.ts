@@ -16,7 +16,7 @@ const camposImagem = /* groq */ `{
 }`;
 
 /** Só o necessário para desenhar um card e aplicar os filtros. */
-const camposCard = /* groq */ `
+const camposComuns = /* groq */ `
   "id": _id,
   "slug": slug.current,
   nome,
@@ -30,8 +30,17 @@ const camposCard = /* groq */ `
   "areaMin": math::min(tipologias[].areaPrivativa),
   "areaMax": math::max(tipologias[].areaPrivativa),
   "vagasMax": math::max(tipologias[].vagas),
-  "totalFotos": count(galeria),
-  "capa": capa ${camposImagem}
+  "totalFotos": count(galeria)
+`;
+
+// Banners de 1440 × 500 perdem quase metade da largura nos cartões.
+// Prefira uma foto horizontal completa e preserve a capa no detalhe do imóvel.
+const camposCard = /* groq */ `
+  ${camposComuns},
+  "capa": select(
+    capa.asset->metadata.dimensions.aspectRatio > 2.1 && defined(galeria[0].asset->url)
+    => galeria[0], capa
+  ) ${camposImagem}
 `;
 
 const ordemPadrao = /* groq */ `order(ordem asc, nome asc)`;
@@ -45,15 +54,15 @@ export const queryImoveis = defineQuery(/* groq */ `
 export const queryImoveisDestaque = defineQuery(/* groq */ `
   *[_type == "imovel" && publicado == true && status == "lancamento"]
   | order(_createdAt desc, ordem asc, nome asc) [0...6] {
-    ${camposCard},
-    "imagemHero": coalesce(galeria[0], capa) ${camposImagem}
+    ${camposCard}
   }
 `);
 
 /** Página do imóvel — aqui sim vale trazer tudo. */
 export const queryImovel = defineQuery(/* groq */ `
   *[_type == "imovel" && publicado == true && slug.current == $slug][0] {
-    ${camposCard},
+    ${camposComuns},
+    "capa": capa ${camposImagem},
     "locais": locais[] { tipo, endereco, waze, googleMaps },
     coordenadas,
     "textoRegiao": regiao->descricao,

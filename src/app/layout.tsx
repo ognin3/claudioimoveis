@@ -11,7 +11,6 @@ import "./globals.css";
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   style: ["normal", "italic"],
-  axes: ["opsz"],
   subsets: ["latin"],
   display: "swap",
 });

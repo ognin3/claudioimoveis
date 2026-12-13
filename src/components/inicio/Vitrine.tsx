@@ -35,6 +35,7 @@ export function Vitrine({
 
   return (
     <div
+      className="cena"
       role="region"
       aria-label="Empreendimentos em foco"
       aria-roledescription="carrossel"
@@ -51,7 +52,7 @@ export function Vitrine({
                   alt: "",
                   fill: true,
                   sizes: "480px",
-                  quality: 75,
+                  quality: 80,
                 }).props.srcSet
               }
             />
@@ -62,19 +63,30 @@ export function Vitrine({
               sizes="(max-width: 840px) 840px, 100vw"
               loading="eager"
               fetchPriority="high"
-              quality={75}
-              placeholder={atual.foto.lqip ? "blur" : "empty"}
-              blurDataURL={atual.foto.lqip ?? undefined}
-              className="object-cover object-[68%_center] sm:object-[center_35%]"
+              quality={80}
+              className="object-cover"
             />
           </picture>
         )}
       </div>
       {children}
       {atual && (
-        <div className="mt-7 flex items-center justify-between gap-4 sm:mt-9">
+        <div className="navegacao-cenas">
           {total > 1 && (
             <div className="flex items-center gap-2 sm:gap-3">
+              <span
+                className="contador mr-3 hidden items-center gap-3 text-xs font-semibold text-white tabular-nums sm:flex"
+                aria-hidden
+              >
+                {numero(indice + 1)}
+                <span className="h-px w-20 bg-white/35">
+                  <span
+                    className="bg-ouro-300 block size-full origin-left transition-transform duration-500"
+                    style={{ transform: `scaleX(${(indice + 1) / total})` }}
+                  />
+                </span>
+                <span className="text-white/75">{numero(total)}</span>
+              </span>
               <button
                 type="button"
                 aria-label="Empreendimento anterior"
@@ -91,26 +103,14 @@ export function Vitrine({
               >
                 <ArrowRight aria-hidden />
               </button>
-              <span
-                className="ml-3 hidden items-center gap-3 text-xs font-semibold text-white tabular-nums sm:flex"
-                aria-hidden
-              >
-                {numero(indice + 1)}
-                <span className="h-px w-20 bg-white/35">
-                  <span
-                    className="bg-ouro-300 block size-full origin-left transition-transform duration-500"
-                    style={{ transform: `scaleX(${(indice + 1) / total})` }}
-                  />
-                </span>
-                <span className="text-white/75">{numero(total)}</span>
-              </span>
             </div>
           )}
-          <div className="ml-auto min-w-0" aria-live="polite" aria-atomic>
+          <div className="legenda min-w-0" aria-live="polite" aria-atomic>
             <span className="sr-only">
               {indice + 1} de {total}
             </span>
             <Link
+              prefetch={false}
               href={`/imovel/${atual.slug}`}
               className="group flex items-center justify-end gap-2 text-right text-xs text-white drop-shadow-[0_1px_3px_black] sm:text-sm"
             >

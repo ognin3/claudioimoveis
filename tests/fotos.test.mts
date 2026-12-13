@@ -28,9 +28,10 @@ test("zoom dobra a resolução e preserva o quadro completo", () => {
 
 test("cartões recortam a faixa central sem baixar as bordas de um banner", () => {
   const src = fotoImovel(base + "-1440x500.webp", "cartao");
-  const params = new URL(loader({ src, width: 360, quality: 75 })).searchParams;
+  const params = new URL(loader({ src, width: 640, quality: 86 })).searchParams;
   assert.equal(params.get("rect"), "310,0,820,500");
-  assert.equal(params.get("w"), "360");
+  assert.equal(params.get("q"), "86");
+  assert.equal(params.get("w"), "640");
   assert.equal(params.get("fit"), "max");
   assert.equal(params.get("auto"), "format");
 });
