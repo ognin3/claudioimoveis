@@ -25,7 +25,15 @@ export function FotoProxima({
         observador.disconnect();
         setProxima(true);
       },
-      { rootMargin: "280px 0px" },
+      // O trilho desloca imagens também na horizontal. Antecipe uma coluna
+      // e a primeira fileira enquanto a última cena ainda está na tela.
+      {
+        rootMargin:
+          elemento.closest("#destaques") &&
+          window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+            ? "650px"
+            : "280px 0px",
+      },
     );
     observador.observe(elemento);
     return () => observador.disconnect();

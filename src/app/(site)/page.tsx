@@ -3,9 +3,9 @@ import { fotoImovel } from "@/lib/sanity/fotos";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata, Route } from "next";
-import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, Plus } from "lucide-react";
 import "./inicio.css";
-import { SeloRio } from "@/components/inicio/SeloRio";
+import { Trilho } from "@/components/inicio/Trilho";
 import { Vitrine } from "@/components/inicio/Vitrine";
 import { Busca } from "@/components/inicio/Busca";
 import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
@@ -115,64 +115,34 @@ export default async function Home() {
         }}
       />
 
-      <section className="abertura relative isolate -mt-20">
-        <div className="container-site palco">
-          <Vitrine cenas={cenas}>
-            <div className="manchete">
-              <p className="eyebrow">Minha Casa Minha Vida</p>
-              <h1 className="titulo-capa">
-                <span>Seu lugar</span>{" "}
-                <em>
-                  no Rio.
-                  <svg viewBox="0 0 440 40" fill="none" aria-hidden>
-                    <path d="M4 35 Q138 -2 404 8 Q453 11 418 16 L276 25" pathLength="1" />
-                  </svg>
-                </em>
-              </h1>
-              <p className="resumo">
-                Apartamentos na planta e prontos para morar no Rio, em Niterói, São
-                Gonçalo e na Baixada.
-              </p>
-            </div>
-            <SeloRio />
-          </Vitrine>
-          <a className="explorar" href="#destaques">
-            <span>
-              <ArrowDown aria-hidden size={19} />
-            </span>
-            Explorar imóveis
-          </a>
-          <Busca regioes={regioes} />
-        </div>
-      </section>
+      <Vitrine cenas={cenas}>
+        <Busca regioes={regioes} />
+      </Vitrine>
 
       {(destaques.length || imoveis.length) > 0 && (
-        <section
-          id="destaques"
-          className="container-site selecao"
-          aria-labelledby="titulo-destaques"
+        <Trilho
+          titulo={
+            <>
+              <div>
+                <p className="eyebrow">Seleção do Cláudio</p>
+                <h2 id="titulo-destaques">
+                  Imóveis em <em>destaque</em>
+                </h2>
+              </div>
+              <Link href="/imoveis" className="link-seta">
+                Ver todos os imóveis <ArrowRight aria-hidden />
+              </Link>
+            </>
+          }
         >
-          <div className="cabecalho-secao">
-            <div>
-              <p className="eyebrow">Seleção do Cláudio</p>
-              <h2 id="titulo-destaques">
-                Imóveis em <em>destaque</em>
-              </h2>
-            </div>
-            <Link href="/imoveis" className="link-seta">
-              Ver todos os imóveis <ArrowRight aria-hidden />
-            </Link>
-          </div>
-          <div className="editorial">
-            {(destaques.length ? destaques : imoveis.slice(0, 6)).map((imovel) => (
-              <CardImovel
-                key={imovel.id}
-                imovel={imovel}
-                sizes="(min-width: 1024px) and (max-resolution: 1.49dppx) 828px, (min-width: 1456px) 612px, (min-width: 768px) 44vw, calc(100vw - 40px)"
-              />
-            ))}
-          </div>
-        </section>
+          {(destaques.length ? destaques : imoveis.slice(0, 6)).map((imovel) => (
+            <CardImovel
+              key={imovel.id}
+              imovel={imovel}
+              sizes="(min-width: 1024px) and (max-resolution: 1.49dppx) 828px, (min-width: 1456px) 612px, (min-width: 768px) 44vw, calc(100vw - 40px)"
+            />
+          ))}
+        </Trilho>
       )}
 
       <div className="orla" aria-hidden>
