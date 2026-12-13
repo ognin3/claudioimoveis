@@ -468,6 +468,13 @@
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
+  /* O reset global usa duração mínima. Aqui a transição precisa ser nula
+     para medir a nova altura na mesma hora em que a grade muda de direção. */
+  .selecao,
+  .selecao *,
+  .selecao::after {
+    transition: none !important;
+  }
   .abertura:not([data-animar]) .tela {
     position: relative;
   }
