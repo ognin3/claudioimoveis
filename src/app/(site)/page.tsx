@@ -1,3 +1,4 @@
+import { FotoProxima } from "@/components/imovel/FotoProxima";
 import { fotoImovel } from "@/lib/sanity/fotos";
 import Image from "next/image";
 import Link from "next/link";
@@ -208,14 +209,16 @@ export default async function Home() {
               <Link href={`/imoveis/${r.slug}` as Route} key={r.slug} className="bairro">
                 <span className="vista">
                   {foto && (
-                    <Image
-                      src={fotoImovel(foto.url, "cartao")}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1456px) 640px, (min-width: 768px) 46vw, 20vw"
-                      quality={86}
-                      className="object-cover"
-                    />
+                    <FotoProxima>
+                      <Image
+                        src={fotoImovel(foto.url, "cartao")}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1456px) 640px, (min-width: 768px) 46vw, 20vw"
+                        quality={86}
+                        className="object-cover"
+                      />
+                    </FotoProxima>
                   )}
                 </span>
                 <span aria-hidden className="ordem">

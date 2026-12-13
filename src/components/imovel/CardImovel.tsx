@@ -1,3 +1,4 @@
+import { FotoProxima } from "@/components/imovel/FotoProxima";
 import { fotoImovel } from "@/lib/sanity/fotos";
 import { Favorito } from "./Favorito";
 import Image from "next/image";
@@ -34,16 +35,18 @@ export function CardImovel({
   return (
     <article className="cartao-imovel group border-noite-700/80 bg-noite-900 hover:border-ouro-400/45 relative flex h-full min-w-0 flex-col overflow-hidden rounded-[length:var(--radius-card)] border transition-colors">
       <div className="bg-noite-800 relative aspect-[1.64] overflow-hidden">
-        <Image
-          src={fotoImovel(imovel.capa.url, "cartao")}
-          alt={imovel.capa.alt ?? ""}
-          fill
-          sizes={sizes}
-          loading={prioridade ? "eager" : "lazy"}
-          fetchPriority={prioridade ? "high" : undefined}
-          quality={86}
-          className="motion-gallery-image object-cover"
-        />
+        <FotoProxima prioridade={prioridade}>
+          <Image
+            src={fotoImovel(imovel.capa.url, "cartao")}
+            alt={imovel.capa.alt ?? ""}
+            fill
+            sizes={sizes}
+            loading={prioridade ? "eager" : "lazy"}
+            fetchPriority={prioridade ? "high" : undefined}
+            quality={86}
+            className="motion-gallery-image object-cover"
+          />
+        </FotoProxima>
         <div className="absolute top-4 left-4">
           <BadgeStatus status={imovel.status} />
         </div>

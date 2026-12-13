@@ -35,11 +35,21 @@ const camposComuns = /* groq */ `
 
 // Banners de 1440 × 500 perdem quase metade da largura nos cartões.
 // Prefira uma foto horizontal completa e preserve a capa no detalhe do imóvel.
+// Vistas de lazer do Pixinguinha Rosa, Piedade, Origem e Nova Irajá.
+// A seleção por referência só vale enquanto a foto pertencer à galeria.
+// Uma nova capa de proporção convencional sempre tem preferência.
 const camposCard = /* groq */ `
   ${camposComuns},
   "capa": select(
-    capa.asset->metadata.dimensions.aspectRatio > 2.1 && defined(galeria[0].asset->url)
-    => galeria[0], capa
+    capa.asset->metadata.dimensions.aspectRatio > 2.1 => coalesce(
+      galeria[asset._ref in [
+        "image-fe0489ce54c0f9ba0b7c5f07c0afa4e6e866e31d-1440x900-webp",
+        "image-6c51b096c87d9ec09de43f6b5f8b2e68054c63c8-1440x900-webp",
+        "image-e144c04547ec3b8e333d7350ed86cec0cbf74036-1440x900-webp",
+        "image-796fb1fcb9fc5be16fd1fdab3965b121bc6e0637-1440x900-webp"
+      ]][0],
+      galeria[defined(asset._ref)][0], capa
+    ), capa
   ) ${camposImagem}
 `;
 
