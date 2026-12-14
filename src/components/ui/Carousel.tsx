@@ -17,17 +17,34 @@ export function Carousel({
   rotuloAcessivel,
   inicial = 0,
   focar = false,
+  vizinhos = 1,
+  miniaturas,
+  atalhos,
   className,
 }: {
   children: React.ReactNode[];
   rotuloAcessivel: string;
   inicial?: number;
   focar?: boolean;
+  /** Mantém o espaço de todas as fotos sem iniciar o download das distantes. */
+  vizinhos?: number;
+  miniaturas?: (string | null)[];
+  atalhos?: React.ReactNode[];
   className?: string;
 }) {
   const trilhaRef = useRef<HTMLUListElement>(null);
   const [indice, setIndice] = useState(inicial);
   const total = children.length;
+  const fotos = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const faixa = fotos.current;
+    const ativa = faixa?.children[indice] as HTMLElement | undefined;
+    if (!faixa || !ativa) return;
+    faixa.scrollTo({
+      left: ativa.offsetLeft - (faixa.clientWidth - ativa.offsetWidth) / 2,
+    });
+  }, [indice]);
 
   const iniciar = useCallback(
     (trilha: HTMLUListElement | null) => {
@@ -49,7 +66,8 @@ export function Carousel({
     // mudar junto com o clique da a sensacao de resposta imediata. O listener
     // de scroll abaixo continua cuidando do caso de arrastar com o dedo.
     setIndice(alvo);
-    trilha.scrollTo({ left: slide.offsetLeft, behavior: "auto" });
+    const salto = Math.abs(trilha.scrollLeft - slide.offsetLeft) > trilha.clientWidth + 1;
+    trilha.scrollTo({ left: slide.offsetLeft, behavior: salto ? "instant" : "auto" });
   }, []);
 
   // Deriva o indice da posicao real de scroll — mantem os contadores corretos mesmo
@@ -86,43 +104,72 @@ export function Carousel({
         irPara(indice + (evento.key === "ArrowRight" ? 1 : -1));
       }}
     >
-      <ul
-        ref={iniciar}
-        tabIndex={0}
-        className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain scroll-smooth [&::-webkit-scrollbar]:hidden"
-      >
-        {children.map((slide, i) => (
-          <li
-            key={i}
-            className="w-full shrink-0 snap-center has-[button]:focus-within:outline-2 has-[button]:focus-within:-outline-offset-2"
-            aria-label={`${i + 1} de ${total}`}
-          >
-            {slide}
-          </li>
-        ))}
-      </ul>
+      <div className="relative">
+        <ul
+          ref={iniciar}
+          tabIndex={0}
+          className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain scroll-smooth [&::-webkit-scrollbar]:hidden"
+        >
+          {children.map((slide, i) => (
+            <li
+              key={i}
+              className="w-full shrink-0 snap-center has-[button]:focus-within:outline-2 has-[button]:focus-within:-outline-offset-2"
+              aria-label={`${i + 1} de ${total}`}
+            >
+              {Math.abs(i - indice) <= vizinhos ? (
+                slide
+              ) : (
+                <div
+                  aria-hidden
+                  className="size-full bg-contain bg-center bg-no-repeat"
+                  style={
+                    miniaturas?.[i]?.startsWith("data:image/")
+                      ? { backgroundImage: `url("${miniaturas[i]}")` }
+                      : undefined
+                  }
+                />
+              )}
+            </li>
+          ))}
+        </ul>
 
-      {total > 1 && (
-        <>
-          <BotaoNavegacao
-            lado="anterior"
-            desabilitado={indice === 0}
-            onClick={() => irPara(indice - 1)}
-          />
-          <BotaoNavegacao
-            lado="proximo"
-            desabilitado={indice >= total - 1}
-            onClick={() => irPara(indice + 1)}
-          />
+        {total > 1 && (
+          <>
+            <BotaoNavegacao
+              lado="anterior"
+              desabilitado={indice === 0}
+              onClick={() => irPara(indice - 1)}
+            />
+            <BotaoNavegacao
+              lado="proximo"
+              desabilitado={indice >= total - 1}
+              onClick={() => irPara(indice + 1)}
+            />
 
-          <p
-            className="bg-noite-950/80 pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white tabular-nums"
-            aria-live="polite"
-          >
-            <span className="sr-only">Imagem </span>
-            {indice + 1} / {total}
-          </p>
-        </>
+            <p
+              className="bg-noite-950/80 pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white tabular-nums"
+              aria-live="polite"
+            >
+              <span className="sr-only">Imagem </span>
+              {indice + 1} / {total}
+            </p>
+          </>
+        )}
+      </div>
+      {atalhos && total > 1 && (
+        <div className="miniaturas-galeria" ref={fotos}>
+          {atalhos.map((foto, i) => (
+            <button
+              type="button"
+              key={i}
+              aria-label={`Ver foto ${i + 1} de ${total}`}
+              aria-current={indice === i ? "true" : undefined}
+              onClick={() => irPara(i)}
+            >
+              {foto}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

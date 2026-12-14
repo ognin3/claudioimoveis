@@ -71,7 +71,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
           utmSource: params.get("utm_source"), utmMedium: params.get("utm_medium"),
           utmCampaign: params.get("utm_campaign"), utmContent: params.get("utm_content"), fbclid: params.get("fbclid"),
         } : salvo) : {};
-        for (const nome of ["utmSource", "utmMedium", "utmCampaign", "utmContent", "utmTerm", "fbclid"]) {
+        for (const nome of ["utmSource", "utmMedium", "utmCampaign", "utmContent", "fbclid"]) {
           const input = form.elements.namedItem(nome) as HTMLInputElement;
           input.value = atribuicao[nome as keyof typeof atribuicao] ?? "";
         }
@@ -100,6 +100,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
         <InputField
           label="Seu nome"
           name="nome"
+          maxLength={80}
           autoComplete="name"
           required
           erro={estado.erros?.nome}
@@ -107,6 +108,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
         <InputField
           label="WhatsApp com DDD"
           name="whatsapp"
+          maxLength={32}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -119,6 +121,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
         <InputField
           label="E-mail (opcional)"
           name="email"
+          maxLength={254}
           type="email"
           autoComplete="email"
           containerClassName={!compacto ? "sm:col-span-2" : undefined}
@@ -139,15 +142,8 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
       <input type="hidden" name="utmMedium" />
       <input type="hidden" name="utmCampaign" />
       <input type="hidden" name="utmContent" />
-      <input type="hidden" name="utmTerm" />
       <input type="hidden" name="fbclid" />
-      {imovel && (
-        <>
-          <input type="hidden" name="imovelId" value={imovel.id} />
-          <input type="hidden" name="imovelNome" value={imovel.nome} />
-          <input type="hidden" name="imovelBairro" value={imovel.bairro} />
-        </>
-      )}
+      {imovel && <input type="hidden" name="imovelId" value={imovel.id} />}
 
       <label className="text-noite-400 mt-5 flex cursor-pointer items-start gap-3 font-sans text-xs leading-relaxed">
         <input

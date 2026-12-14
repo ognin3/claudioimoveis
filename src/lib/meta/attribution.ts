@@ -45,14 +45,14 @@ export function limparPagina(valor: string, base: string): string {
 export function paginaSeguraParaPixel(valor: string, base: string): boolean {
   try {
     const url = new URL(valor);
-    if (url.hash || limparPagina(valor, base) !== url.origin + url.pathname) return false;
+    if (url.username || url.password || url.hash || limparPagina(valor, base) !== url.origin + url.pathname) return false;
     const campos: Record<string, keyof Atribuicao> = {
       utm_source: "utmSource", utm_medium: "utmMedium", utm_campaign: "utmCampaign",
       utm_content: "utmContent", fbclid: "fbclid",
     };
     const dados: Record<string, unknown> = {};
     for (const [chave, conteudo] of url.searchParams) {
-      if (!campos[chave] || url.searchParams.getAll(chave).length !== 1) return false;
+      if (!Object.hasOwn(campos, chave) || url.searchParams.getAll(chave).length !== 1) return false;
       dados[campos[chave]] = conteudo;
     }
     const limpos = limparAtribuicao(dados);

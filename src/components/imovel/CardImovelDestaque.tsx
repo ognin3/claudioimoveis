@@ -1,3 +1,4 @@
+import { fotoImovel } from "@/lib/sanity/fotos";
 import { Favorito } from "./Favorito";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,7 +23,7 @@ export function CardImovelDestaque({ imovel }: { imovel: TipoCard }) {
         className="group relative block aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[25rem]"
       >
         <Image
-          src={imovel.capa.url}
+          src={fotoImovel(imovel.capa.url, "galeria")}
           alt={`Conheça o ${imovel.nome}`}
           fill
           sizes="(min-width: 1024px) 700px, 100vw"
@@ -30,7 +31,7 @@ export function CardImovelDestaque({ imovel }: { imovel: TipoCard }) {
           blurDataURL={imovel.capa.lqip ?? undefined}
           loading="eager"
           fetchPriority="high"
-          quality={90}
+          quality={86}
           className="motion-card-image object-cover"
         />
         <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 font-sans text-xs font-medium text-white backdrop-blur">

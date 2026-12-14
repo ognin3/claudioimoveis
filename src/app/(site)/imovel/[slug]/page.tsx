@@ -1,3 +1,6 @@
+import { Compartilhar } from "@/components/imovel/Compartilhar";
+import { linkWhatsApp } from "@/lib/whatsapp";
+import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
 import { WhatsAppFAB } from "@/components/layout/WhatsAppFAB";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,7 +35,7 @@ export async function generateMetadata({
   const imovel = await buscarImovel(slug);
   if (!imovel) return {};
 
-  const titulo = imovel.seo?.titulo ?? `${imovel.nome} — ${imovel.regiao.nome}`;
+  const titulo = imovel.seo?.titulo ?? `${imovel.nome} em ${imovel.regiao.nome}`;
   const descricao =
     imovel.seo?.descricao ??
     imovel.chamada ??
@@ -75,7 +78,7 @@ export default async function PaginaImovel({
   ].filter(Boolean) as Array<[string, string]>;
 
   return (
-    <article className="pb-20">
+    <article className="ficha-interna pb-20">
       <JsonLd
         dados={{
           "@context": "https://schema.org",
@@ -149,17 +152,19 @@ export default async function PaginaImovel({
             {imovel.regiao.nome}
           </Link>
         </nav>
-        <div className="flex items-end justify-between gap-5">
+        <div className="cabecalho-ficha flex items-end justify-between gap-3">
           <div>
             <p className="text-noite-300 text-xs font-semibold tracking-[0.1em] uppercase">
               <span className="text-ouro-400">{rotuloStatus[imovel.status]}</span> ·{" "}
               {imovel.construtora.nome}
             </p>
-            <h1 className="mt-3 text-[length:var(--text-h1)] leading-tight font-normal">
-              {imovel.nome}
+            <h1 className="titulo-interno mt-3">
+              {imovel.nome.slice(0, imovel.nome.lastIndexOf(" ") + 1)}
+              <em>{imovel.nome.slice(imovel.nome.lastIndexOf(" ") + 1)}</em>
             </h1>
           </div>
-          <div className="flex shrink-0 items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+            <Compartilhar nome={imovel.nome} />
             <Favorito nome={imovel.nome} slug={imovel.slug} />
             <a
               href="#condicoes"
@@ -178,22 +183,61 @@ export default async function PaginaImovel({
       </div>
 
       {/* Galeria */}
-      <div className="container-site mt-7">
+      <div className="container-site galeria-interna mt-7">
         <GaleriaImovel
           capa={imovel.capa}
           galeria={imovel.galeria ?? []}
           nome={imovel.nome}
         />
-        <p className="text-noite-500 mt-2 font-sans text-xs">
-          Imagens meramente ilustrativas.
-        </p>
+        <div className="atalhos-ficha">
+          <nav aria-label="Nesta página">
+            {!!imovel.descricao?.length && <a href="#sobre-imovel">Sobre</a>}
+            {!!imovel.tipologias.length && <a href="#opcoes">Apartamentos</a>}
+            {!!imovel.plantas?.length && <a href="#plantas">Plantas</a>}
+            {!!imovel.diferenciais?.length && <a href="#diferenciais">Diferenciais</a>}
+            {(!!imovel.locais?.length || imovel.coordenadas || imovel.textoRegiao) && (
+              <a href="#localizacao">Localização</a>
+            )}
+          </nav>
+          <p className="text-noite-500 text-xs">Imagens meramente ilustrativas.</p>
+        </div>
       </div>
 
+      <div className="container-site">
+        <dl className="dados-imovel">
+          <div>
+            <dt className="text-noite-300">Configuração</dt>
+            <dd className="text-noite-100 font-medium">
+              {descreverQuartos(imovel.quartos)}
+            </dd>
+          </div>
+          {imovel.areaMin && (
+            <div>
+              <dt className="text-noite-300">Área</dt>
+              <dd className="text-noite-100 font-medium">
+                {imovel.areaMin === imovel.areaMax
+                  ? `${imovel.areaMin} m²`
+                  : `${imovel.areaMin} a ${imovel.areaMax} m²`}
+              </dd>
+            </div>
+          )}
+          {!!imovel.vagasMax && (
+            <div>
+              <dt className="text-noite-300">Garagem</dt>
+              <dd>{imovel.vagasMax > 1 ? `Até ${imovel.vagasMax} vagas` : "1 vaga"}</dd>
+            </div>
+          )}
+          <div>
+            <dt className="text-noite-300">Região</dt>
+            <dd className="text-noite-100 font-medium">{imovel.regiao.nome}</dd>
+          </div>
+        </dl>
+      </div>
       <div className="container-site mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_23rem] xl:gap-20">
         {/* Coluna de conteudo */}
         <div className="min-w-0">
           {imovel.descricao && imovel.descricao.length > 0 && (
-            <section>
+            <section id="sobre-imovel">
               <h2 className="text-noite-50 text-[length:var(--text-h3)] font-semibold">
                 Sobre o empreendimento
               </h2>
@@ -206,7 +250,7 @@ export default async function PaginaImovel({
           )}
 
           {imovel.tipologias.length > 0 && (
-            <section className="mt-12">
+            <section id="opcoes" className="mt-12">
               <h2 className="text-noite-50 text-[length:var(--text-h3)] font-semibold">
                 Opções de apartamento
               </h2>
@@ -226,7 +270,11 @@ export default async function PaginaImovel({
                     )}
                     <p className="text-noite-50 font-sans font-semibold">{t.rotulo}</p>
                     <p className="text-noite-400 mt-1 text-sm">
-                      {t.quartos === 0 ? "Studio" : `${t.quartos} quartos`}
+                      {t.quartos === 0
+                        ? "Studio"
+                        : t.quartos === 1
+                          ? "1 quarto"
+                          : `${t.quartos} quartos`}
                       {t.areaPrivativa && ` · ${t.areaPrivativa} m²`}
                       {t.vagas ? ` · ${t.vagas} vaga${t.vagas > 1 ? "s" : ""}` : ""}
                     </p>
@@ -239,7 +287,7 @@ export default async function PaginaImovel({
           {/* Plantas que o scrape trouxe sem indicar a qual tipologia pertencem.
               Ficam numa galeria propria ate alguem identificar no Studio. */}
           {imovel.plantas && imovel.plantas.length > 0 && (
-            <section className="mt-12">
+            <section id="plantas" className="mt-12">
               <h2 className="text-noite-50 text-[length:var(--text-h3)] font-semibold">
                 Plantas
               </h2>
@@ -248,7 +296,7 @@ export default async function PaginaImovel({
                   <PlantaAmpliavel
                     key={p.url}
                     imagem={p}
-                    alt={p.alt ?? `${imovel.nome} — planta ${i + 1}`}
+                    alt={p.alt ?? `${imovel.nome}, planta ${i + 1}`}
                     rotulo={p.rotulo ?? `Planta ${i + 1}`}
                   />
                 ))}
@@ -260,7 +308,7 @@ export default async function PaginaImovel({
           )}
 
           {imovel.diferenciais && imovel.diferenciais.length > 0 && (
-            <section className="mt-12">
+            <section id="diferenciais" className="mt-12">
               <h2 className="text-noite-50 text-[length:var(--text-h3)] font-semibold">
                 Lazer e diferenciais
               </h2>
@@ -311,28 +359,6 @@ export default async function PaginaImovel({
         {/* Coluna de conversao — sticky no desktop */}
         <aside id="condicoes" className="min-w-0">
           <div className="top-24 space-y-4 [@media(min-width:64rem)_and_(min-height:65rem)]:sticky">
-            <dl className="border-noite-800 bg-noite-900 space-y-2 rounded-[length:var(--radius-card)] border p-5 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-noite-500">Tipologias</dt>
-                <dd className="text-noite-100 font-medium">
-                  {descreverQuartos(imovel.quartos)}
-                </dd>
-              </div>
-              {imovel.areaMin && (
-                <div className="flex justify-between gap-4">
-                  <dt className="text-noite-500">Área</dt>
-                  <dd className="text-noite-100 font-medium">
-                    {imovel.areaMin === imovel.areaMax
-                      ? `${imovel.areaMin} m²`
-                      : `${imovel.areaMin} a ${imovel.areaMax} m²`}
-                  </dd>
-                </div>
-              )}
-              <div className="flex justify-between gap-4">
-                <dt className="text-noite-500">Região</dt>
-                <dd className="text-noite-100 font-medium">{imovel.regiao.nome}</dd>
-              </div>
-            </dl>
             <LeadForm
               compacto
               imovel={{
@@ -341,6 +367,18 @@ export default async function PaginaImovel({
                 bairro: imovel.regiao.nome,
               }}
             />
+            <a
+              className="text-ouro-300 hover:bg-noite-800 hidden min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 text-sm font-semibold lg:flex"
+              href={linkWhatsApp({
+                tipo: "imovel",
+                nome: imovel.nome,
+                bairro: imovel.regiao.nome,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <IconeWhatsApp className="size-5" /> Perguntar sobre este imóvel
+            </a>
             <p className="text-noite-400 mt-3 text-center font-sans text-xs">
               Resposta direta com o corretor · {site.creci}
             </p>
@@ -371,7 +409,7 @@ export default async function PaginaImovel({
       </div>
 
       <MobileLeadCTA>
-        <WhatsAppFAB />
+        <WhatsAppFAB imovel={{ nome: imovel.nome, bairro: imovel.regiao.nome }} />
       </MobileLeadCTA>
     </article>
   );

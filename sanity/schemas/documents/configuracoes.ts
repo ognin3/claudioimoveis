@@ -32,7 +32,7 @@ export const configuracoes = defineType({
       type: "image",
       options: { hotspot: true },
       description:
-        "Use o enquadramento (hotspot) para escolher o recorte — a foto atual é " +
+        "Use o enquadramento (hotspot) para escolher o recorte. A foto atual é " +
         "vertical e de resolução baixa.",
     }),
     defineField({

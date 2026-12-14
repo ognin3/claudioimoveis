@@ -1,63 +1,41 @@
 import { revalidateTag } from "next/cache";
 import { parseBody } from "next-sanity/webhook";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { tagsParaDocumento } from "@/lib/sanity/tags";
+import { documentoWebhook, limitarFluxo, limiteWebhook } from "@/lib/sanity/webhook";
 
-/**
- * Webhook do Sanity: chamado quando o corretor publica algo no Studio.
- *
- * `revalidateTag` e nao `updateTag` — `updateTag` so funciona dentro de Server
- * Action e lancaria erro aqui. Ver CLAUDE.md secao 2.
- *
- * A assinatura do corpo e conferida com SANITY_REVALIDATE_SECRET; sem isso
- * qualquer um poderia derrubar o cache do site em looping.
- */
-
-type CorpoWebhook = {
-  _type: string;
-  slug?: { current?: string };
-};
+function falha(status: number) {
+  return NextResponse.json(
+    { erro: "Não foi possível processar a atualização." },
+    { status },
+  );
+}
 
 export async function POST(requisicao: NextRequest) {
-  const segredo = process.env.SANITY_REVALIDATE_SECRET;
-  if (!segredo) {
-    return NextResponse.json(
-      { erro: "SANITY_REVALIDATE_SECRET nao configurado" },
-      { status: 500 },
-    );
-  }
+  const segredo = process.env.SANITY_REVALIDATE_SECRET?.trim();
+  if (!segredo) return falha(503);
+  if (!requisicao.headers.get("sanity-webhook-signature")) return falha(401);
+  if (!requisicao.body) return falha(400);
+  if (Number(requisicao.headers.get("content-length")) > limiteWebhook) return falha(413);
 
-  let corpo: CorpoWebhook | null;
-  let assinaturaValida: boolean;
+  let dados: unknown;
   try {
-    const resultado = await parseBody<CorpoWebhook>(requisicao, segredo);
-    corpo = resultado.body;
-    assinaturaValida = resultado.isValidSignature === true;
+    // A assinatura precisa dos bytes originais, sem reserializar o JSON.
+    const entrada = new NextRequest(requisicao.url, {
+      method: "POST",
+      headers: requisicao.headers,
+      body: requisicao.body.pipeThrough(limitarFluxo(limiteWebhook)),
+    });
+    const resultado = await parseBody<unknown>(entrada, segredo);
+    if (resultado.isValidSignature !== true) return falha(401);
+    dados = resultado.body;
   } catch (erro) {
-    return NextResponse.json(
-      { erro: erro instanceof Error ? erro.message : "corpo invalido" },
-      { status: 400 },
-    );
+    return falha(erro instanceof RangeError ? 413 : 400);
   }
 
-  if (!assinaturaValida) {
-    return NextResponse.json({ erro: "assinatura invalida" }, { status: 401 });
-  }
-  if (!corpo?._type) {
-    return NextResponse.json({ erro: "corpo sem _type" }, { status: 400 });
-  }
-
-  const tags = tagsParaDocumento(corpo._type, corpo.slug?.current);
-  // `{ expire: 0 }` e o padrao que a doc indica para webhook externo: expira na
-  // hora, entao o corretor abre o site logo apos publicar e ja ve a mudanca.
-  // `"max"` (stale-while-revalidate) serviria a um site de trafego alto, mas aqui
-  // deixaria ele achando que a publicacao nao funcionou.
+  const corpo = documentoWebhook.safeParse(dados);
+  if (!corpo.success) return falha(400);
+  const tags = tagsParaDocumento(corpo.data._type, corpo.data.slug?.current ?? undefined);
   for (const tag of tags) revalidateTag(tag, { expire: 0 });
-
-  return NextResponse.json({
-    revalidado: true,
-    tipo: corpo._type,
-    tags,
-    em: Date.now(),
-  });
+  return NextResponse.json({ revalidado: tags.length > 0 });
 }

@@ -140,3 +140,22 @@ export const ROTULOS_ZONA: Record<string, string> = {
   "sao-goncalo": "São Gonçalo",
   "baixada-fluminense": "Baixada Fluminense",
 };
+
+function normalizar(texto: string) {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+export function buscarPorTexto(imoveis: CardImovel[], busca: string) {
+  const termos = normalizar(busca).split(/\s+/).filter(Boolean);
+  if (!termos.length) return imoveis;
+  return imoveis.filter(({ nome, regiao, construtora }) => {
+    const texto = normalizar(
+      [nome, regiao.nome, ROTULOS_ZONA[regiao.zona], construtora.nome].join(" "),
+    );
+    return termos.every((termo) => texto.includes(termo));
+  });
+}

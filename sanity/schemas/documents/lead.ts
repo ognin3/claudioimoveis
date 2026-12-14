@@ -124,7 +124,7 @@ export const lead = defineType({
     },
     prepare({ nome, whatsapp, imovel, status }) {
       return {
-        title: `${nome} — ${whatsapp}`,
+        title: `${nome} · ${whatsapp}`,
         subtitle: [status, imovel ?? "contato geral"].filter(Boolean).join(" · "),
       };
     },

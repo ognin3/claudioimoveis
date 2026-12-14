@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Images, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+import { fotoImovel } from "@/lib/sanity/fotos";
+import { FotoAmpliada } from "./FotoAmpliada";
 import { Carousel } from "@/components/ui/Carousel";
 import { Modal } from "@/components/ui/Modal";
 import type { ImagemSanity } from "@/types/imovel";
@@ -32,6 +34,7 @@ export function GaleriaImovel({
   );
   const [ampliada, setAmpliada] = useState<number | null>(null);
 
+  const miniaturas = imagens.map((img) => img.lqip);
   const mosaico = imagens.length >= 3;
 
   return (
@@ -42,7 +45,11 @@ export function GaleriaImovel({
           mosaico && "md:grid md:grid-cols-[2fr_1fr] md:gap-2",
         )}
       >
-        <Carousel rotuloAcessivel={`Fotos do ${nome}`} className="min-w-0">
+        <Carousel
+          rotuloAcessivel={`Fotos do ${nome}`}
+          className="min-w-0"
+          miniaturas={miniaturas}
+        >
           {imagens.map((img, i) => (
             <button
               key={img.url}
@@ -55,11 +62,15 @@ export function GaleriaImovel({
               )}
             >
               <Image
-                src={img.url}
-                alt={img.alt ?? `${nome} — imagem ${i + 1}`}
+                src={fotoImovel(img.url, "galeria")}
+                alt={img.alt ?? `${nome}, imagem ${i + 1}`}
                 fill
-                sizes={mosaico ? "(min-width: 768px) 62vw, 100vw" : "100vw"}
-                quality={90}
+                sizes={
+                  mosaico
+                    ? "(min-width: 1456px) 848px, (min-width: 768px) 61vw, (min-width: 640px) 92vw, calc(100vw - 40px)"
+                    : "(min-width: 1456px) 1280px, 95vw"
+                }
+                quality={80}
                 loading={i === 0 ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : undefined}
                 placeholder={img.lqip ? "blur" : "empty"}
@@ -86,11 +97,11 @@ export function GaleriaImovel({
                 className="group relative cursor-zoom-in overflow-hidden focus-visible:-outline-offset-4"
               >
                 <Image
-                  src={img.url}
+                  src={fotoImovel(img.url, "miniatura")}
                   alt={img.alt ?? ""}
                   fill
-                  sizes="(min-width: 768px) 32vw, 1px"
-                  quality={80}
+                  sizes="(min-width: 1456px) and (min-resolution: 1.5dppx) 424px, (min-width: 768px) and (min-resolution: 1.5dppx) 30vw, (min-width: 768px) 640px, 1px"
+                  quality={86}
                   className="motion-gallery-image object-cover"
                 />
                 {i === 1 && (
@@ -109,7 +120,7 @@ export function GaleriaImovel({
         onOpenChange={(aberto) => {
           if (!aberto) setAmpliada(null);
         }}
-        titulo={`${nome} — galeria de fotos`}
+        titulo={`${nome}, galeria de fotos`}
         tituloOculto
         className="max-w-6xl"
       >
@@ -117,20 +128,27 @@ export function GaleriaImovel({
           <Carousel
             rotuloAcessivel={`Fotos ampliadas de ${nome}`}
             inicial={ampliada}
+            vizinhos={0}
+            atalhos={imagens.map((foto) => (
+              <Image
+                key={foto.url}
+                fill
+                src={fotoImovel(foto.url, "miniatura")}
+                sizes="84px"
+                quality={75}
+                alt=""
+                className="object-cover"
+              />
+            ))}
+            miniaturas={miniaturas}
             focar
           >
             {imagens.map((img, i) => (
-              <div key={img.url} className="bg-noite-950 relative h-[min(82dvh,54rem)]">
-                <Image
-                  src={img.url}
-                  alt={img.alt ?? `${nome} — imagem ${i + 1}`}
-                  fill
-                  sizes="(min-width:1152px) 1152px, 100vw"
-                  quality={90}
-                  loading={i === ampliada ? "eager" : "lazy"}
-                  className="object-contain"
-                />
-              </div>
+              <FotoAmpliada
+                key={img.url}
+                imagem={img}
+                alt={img.alt ?? `${nome}, imagem ${i + 1}`}
+              />
             ))}
           </Carousel>
         )}

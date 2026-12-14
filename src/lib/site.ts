@@ -5,7 +5,7 @@
  */
 
 export const site = {
-  nome: "Cláudio Corretor",
+  nome: "Cláudio Imóveis",
   /** Obrigatorio no rodape de todas as paginas por exigencia do CRECI. */
   creci: "CRECI 103666",
   email: "claudioshema2009@gmail.com",
@@ -39,7 +39,7 @@ export const site = {
 /** Construtoras representadas. `slug` casa com o document `construtora` do Sanity. */
 export const construtoras = [
   { slug: "cury", nome: "Cury" },
-  { slug: "jv", nome: "JV — Jerônimo da Veiga" },
+  { slug: "jv", nome: "JV (Jerônimo da Veiga)" },
   { slug: "direcional", nome: "Direcional" },
   { slug: "voce-rj", nome: "Construtora Você RJ" },
   { slug: "reboucas", nome: "Rebouças" },

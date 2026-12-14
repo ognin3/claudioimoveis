@@ -1,7 +1,8 @@
+import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
 import { Marca } from "./Marca";
 import Link from "next/link";
 import type { Route } from "next";
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import { linkWhatsApp } from "@/lib/whatsapp";
 import { site } from "@/lib/site";
 
@@ -54,7 +55,7 @@ export async function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-whatsapp text-noite-300 inline-flex items-center gap-2 transition-colors"
                 >
-                  <MessageCircle className="size-4 shrink-0" aria-hidden />
+                  <IconeWhatsApp className="size-4 shrink-0" />
                   {site.whatsappExibicao}
                 </a>
               </li>

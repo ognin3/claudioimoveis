@@ -1,6 +1,7 @@
+import { site } from "@/lib/site";
 import { ImageResponse } from "next/og";
 
-export const alt = "Cláudio Corretor — Apartamentos Minha Casa Minha Vida no Rio";
+export const alt = `${site.nome} | Apartamentos Minha Casa Minha Vida no Rio`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -40,7 +41,7 @@ export default function OpenGraphImage() {
             marginTop: 28,
           }}
         >
-          Cláudio Corretor
+          {site.nome}
         </div>
         <div
           style={{
@@ -54,7 +55,7 @@ export default function OpenGraphImage() {
           Apartamentos, lançamentos e atendimento direto para você sair do aluguel.
         </div>
         <div style={{ color: "#ecd08a", display: "flex", fontSize: 25, marginTop: 42 }}>
-          CRECI 103666 · Rio de Janeiro e região
+          {site.creci} · Rio de Janeiro e região
         </div>
       </div>
     </div>,

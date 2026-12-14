@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CHAVE_MARKETING, CHAVE_ATRIBUICAO, EVENTO_MARKETING, escolherMarketing, marketingAutorizado } from "@/lib/meta/consent";
 import { limparAtribuicao, paginaSeguraParaPixel, referenciaSeguraParaPixel } from "@/lib/meta/attribution";
@@ -10,6 +10,7 @@ import "@/lib/meta/pixel";
 export function MetaPixel() {
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const pathname = usePathname();
+  const pesquisa = useSearchParams().toString();
   const [escolha, setEscolha] = useState<string | null>(null);
   const ultimaPaginaRastreada = useRef<string | null>(null);
 
@@ -33,7 +34,11 @@ export function MetaPixel() {
       window.fbq?.("consent", "revoke");
       return;
     }
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(pesquisa);
+    if (params.has("q")) {
+      window.fbq?.("consent", "revoke");
+      return;
+    }
     if (["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"].some((chave) => params.has(chave))) {
       const atribuicao = limparAtribuicao({
         utmSource: params.get("utm_source"), utmMedium: params.get("utm_medium"),
@@ -68,7 +73,7 @@ export function MetaPixel() {
       window.fbq("track", "PageView");
       ultimaPaginaRastreada.current = location.href;
     }
-  }, [pathname, escolha, pixelId]);
+  }, [pathname, pesquisa, escolha, pixelId]);
 
   return (
     <aside aria-label="Preferências de privacidade" className="container-site border-noite-700 border-t py-7 pb-24 text-sm text-noite-300 lg:flex lg:justify-between lg:items-center lg:gap-12 lg:pb-8">

@@ -1,7 +1,12 @@
+import { vistasDoGuia } from "@/lib/vistas";
+import { GuiaRegioes } from "@/components/inicio/GuiaRegioes";
 import Image from "next/image";
 import Link from "next/link";
-import type { Metadata, Route } from "next";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Plus } from "lucide-react";
+import type { Metadata } from "next";
+import { ArrowRight, BadgeCheck, Plus } from "lucide-react";
+import "./inicio.css";
+import { Movimento } from "@/components/inicio/Movimento";
+import { Trilho } from "@/components/inicio/Trilho";
 import { Vitrine } from "@/components/inicio/Vitrine";
 import { Busca } from "@/components/inicio/Busca";
 import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
@@ -25,7 +30,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: site.locale,
     siteName: site.nome,
-    title: `${site.nome} — Apartamentos Minha Casa Minha Vida no Rio de Janeiro`,
+    title: `${site.nome} | Apartamentos Minha Casa Minha Vida no Rio de Janeiro`,
     description: site.descricaoCurta,
     url: "/",
     images: [{ url: "/opengraph-image", alt: site.nome }],
@@ -54,14 +59,31 @@ export default async function Home() {
     .flatMap((slug) => {
       const item = porSlug.get(slug);
       if (!item) return [];
-      const foto = item.imagemHero?.url ? item.imagemHero : item.capa;
+      const foto = item.capa;
       return foto?.url ? [{ nome: item.nome, slug, bairro: item.regiao.nome, foto }] : [];
     })
     .slice(0, 3);
   const perguntas = perguntasFrequentes;
-  const regioesDestaque = [...regioes]
-    .sort((a, b) => (b.total ?? 0) - (a.total ?? 0))
-    .slice(0, 6);
+  // Uma vista de cada região, sempre vinculada a um imóvel publicado.
+  const vistas = vistasDoGuia.flatMap((slug) => porSlug.get(slug) ?? []);
+  const opcoes = [...vistas, ...imoveis].filter((item) => !!item.capa?.url);
+  const lugares = [...new Set(opcoes.map((item) => item.regiao.slug))]
+    .slice(0, 6)
+    .flatMap((slug) => {
+      const regiao = regioes.find((r) => r.slug === slug);
+      const item = opcoes.find((i) => i.regiao.slug === slug);
+      return regiao && item
+        ? [
+            {
+              slug,
+              nome: regiao.nome,
+              total: regiao.total ?? 1,
+              foto: item.capa.url,
+              empreendimento: item.nome,
+            },
+          ]
+        : [];
+    });
   const fotoClaudio = configuracoes?.fotoCorretor;
 
   return (
@@ -111,98 +133,38 @@ export default async function Home() {
         }}
       />
 
-      <section className="abertura relative isolate -mt-20">
-        <div className="container-site">
-          <Vitrine cenas={cenas}>
-            <div className="motion-hero-item">
-              <p className="eyebrow text-ouro-300">Minha Casa Minha Vida</p>
-              <h1 className="titulo-capa mt-5">
-                Seu novo lar no <em className="text-ouro-300 block">Rio de Janeiro.</em>
-              </h1>
-              <p className="text-noite-100 mt-5 max-w-[30rem] text-base leading-relaxed sm:text-lg">
-                Apartamentos na planta e prontos para morar no Rio, em Niterói, São
-                Gonçalo e na Baixada Fluminense.
-              </p>
-            </div>
-          </Vitrine>
+      <Movimento>
+        <Vitrine cenas={cenas}>
           <Busca regioes={regioes} />
-        </div>
-      </section>
+        </Vitrine>
 
-      {(destaques.length || imoveis.length) > 0 && (
-        <section
-          className="container-site pt-12 sm:pt-16"
-          aria-labelledby="titulo-destaques"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="titulo-destaques" className="titulo-secao">
-              Imóveis em destaque
-            </h2>
-            <Link href="/imoveis" className="link-seta shrink-0">
-              Ver todos<span className="hidden sm:inline">&nbsp;os imóveis</span>
-              <ArrowRight aria-hidden />
-            </Link>
-          </div>
-          <div className="mt-7 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        {(destaques.length || imoveis.length) > 0 && (
+          <Trilho
+            titulo={
+              <>
+                <div>
+                  <p className="eyebrow">Seleção do Cláudio</p>
+                  <h2 id="titulo-destaques">
+                    Imóveis em <em>destaque</em>
+                  </h2>
+                </div>
+                <Link href="/imoveis" className="link-seta">
+                  Ver todos os imóveis <ArrowRight aria-hidden />
+                </Link>
+              </>
+            }
+          >
             {(destaques.length ? destaques : imoveis.slice(0, 6)).map((imovel) => (
-              <CardImovel key={imovel.id} imovel={imovel} />
+              <CardImovel
+                key={imovel.id}
+                imovel={imovel}
+                sizes="(min-width: 1024px) and (max-resolution: 1.49dppx) 828px, (min-width: 1456px) 612px, (min-width: 768px) 44vw, calc(100vw - 40px)"
+              />
             ))}
-          </div>
-        </section>
-      )}
-
-      <section
-        id="regioes"
-        className="container-site my-20 md:my-28"
-        aria-labelledby="titulo-regioes"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Rio de Janeiro e região</p>
-            <h2 id="titulo-regioes" className="titulo-secao mt-4">
-              Onde você quer morar?
-            </h2>
-          </div>
-          <Link href="/imoveis" className="link-seta">
-            Explorar o catálogo
-            <ArrowRight aria-hidden />
-          </Link>
-        </div>
-        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
-          {regioesDestaque.map((r) => {
-            const foto = imoveis.find(
-              (i) => i.regiao.slug === r.slug && i.capa?.url,
-            )?.capa;
-            return (
-              <Link
-                href={`/imoveis/${r.slug}` as Route}
-                key={r.slug}
-                className="group bg-noite-800 relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-2xl p-4 sm:aspect-video sm:p-6"
-              >
-                {foto && (
-                  <Image
-                    src={foto.url}
-                    alt=""
-                    fill
-                    sizes="(min-width: 768px) 34vw, 50vw"
-                    quality={80}
-                    className="motion-gallery-image -z-20 object-cover"
-                  />
-                )}
-                <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/95 via-black/50 to-black/5" />
-                <ArrowUpRight
-                  className="group-hover:bg-ouro-300 group-hover:text-noite-950 absolute top-3 right-3 size-8 rounded-full border border-white/35 bg-black/45 p-1.5 text-white transition"
-                  aria-hidden
-                />
-                <h3 className="text-xl leading-tight sm:text-3xl">{r.nome}</h3>
-                <p className="text-noite-100 mt-1 text-xs sm:text-sm">
-                  {r.total} {r.total === 1 ? "imóvel" : "imóveis"}
-                </p>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+          </Trilho>
+        )}
+        {lugares.length > 0 && <GuiaRegioes lugares={lugares} />}
+      </Movimento>
 
       <section className="bg-noite-900 border-noite-800 border-y">
         <div className="container-site grid items-center gap-9 py-14 sm:py-20 md:grid-cols-[.82fr_1.18fr] md:gap-[8%]">

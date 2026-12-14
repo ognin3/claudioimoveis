@@ -1,3 +1,4 @@
+import { prepararConteudo } from "./apresentacao";
 import { cacheLife, cacheTag } from "next/cache";
 import { sanityClient } from "./client";
 import { tags } from "./tags";
@@ -27,14 +28,21 @@ export async function buscarImoveis(): Promise<CardImovel[]> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.imoveis);
-  return sanityClient.fetch(q.queryImoveis);
+  return prepararConteudo(await sanityClient.fetch(q.queryImoveis));
+}
+
+export async function buscarCatalogo(): Promise<CardImovel[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(tags.imoveis);
+  return prepararConteudo(await sanityClient.fetch(q.queryCatalogo));
 }
 
 export async function buscarImoveisDestaque(): Promise<CardImovel[]> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.imoveis);
-  return sanityClient.fetch(q.queryImoveisDestaque);
+  return prepararConteudo(await sanityClient.fetch(q.queryImoveisDestaque));
 }
 
 export async function buscarImovel(slug: string): Promise<ImovelCompleto | null> {
@@ -42,7 +50,7 @@ export async function buscarImovel(slug: string): Promise<ImovelCompleto | null>
   cacheLife("max");
   // Duas tags: publicar este imovel invalida so ele; mexer na colecao invalida todos.
   cacheTag(tags.imovel(slug), tags.imoveis);
-  return sanityClient.fetch(q.queryImovel, { slug });
+  return prepararConteudo(await sanityClient.fetch(q.queryImovel, { slug }));
 }
 
 export async function buscarSlugsImoveis(): Promise<string[]> {
@@ -63,33 +71,33 @@ export async function buscarRegioes(): Promise<RegiaoResumo[]> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.regioes, tags.imoveis);
-  return sanityClient.fetch(q.queryRegioes);
+  return prepararConteudo(await sanityClient.fetch(q.queryRegioes));
 }
 
 export async function buscarRegiao(slug: string): Promise<RegiaoComImoveis | null> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.regiao(slug), tags.imoveis);
-  return sanityClient.fetch(q.queryRegiao, { slug });
+  return prepararConteudo(await sanityClient.fetch(q.queryRegiao, { slug }));
 }
 
 export async function buscarConstrutoras(): Promise<ConstrutoraResumo[]> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.construtoras, tags.imoveis);
-  return sanityClient.fetch(q.queryConstrutoras);
+  return prepararConteudo(await sanityClient.fetch(q.queryConstrutoras));
 }
 
 export async function buscarDepoimentos(): Promise<Depoimento[]> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.depoimentos);
-  return sanityClient.fetch(q.queryDepoimentos);
+  return prepararConteudo(await sanityClient.fetch(q.queryDepoimentos));
 }
 
 export async function buscarConfiguracoes(): Promise<Configuracoes | null> {
   "use cache";
   cacheLife("max");
   cacheTag(tags.configuracoes);
-  return sanityClient.fetch(q.queryConfiguracoes);
+  return prepararConteudo(await sanityClient.fetch(q.queryConfiguracoes));
 }

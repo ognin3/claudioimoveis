@@ -16,7 +16,7 @@ const camposImagem = /* groq */ `{
 }`;
 
 /** Só o necessário para desenhar um card e aplicar os filtros. */
-const camposCard = /* groq */ `
+const camposComuns = /* groq */ `
   "id": _id,
   "slug": slug.current,
   nome,
@@ -30,8 +30,27 @@ const camposCard = /* groq */ `
   "areaMin": math::min(tipologias[].areaPrivativa),
   "areaMax": math::max(tipologias[].areaPrivativa),
   "vagasMax": math::max(tipologias[].vagas),
-  "totalFotos": count(galeria),
-  "capa": capa ${camposImagem}
+  "totalFotos": count(galeria)
+`;
+
+// Banners de 1440 × 500 perdem quase metade da largura nos cartões.
+// Prefira uma foto horizontal completa e preserve a capa no detalhe do imóvel.
+// Vistas de lazer do Pixinguinha Rosa, Piedade, Origem e Nova Irajá.
+// A seleção por referência só vale enquanto a foto pertencer à galeria.
+// Uma nova capa de proporção convencional sempre tem preferência.
+const camposCard = /* groq */ `
+  ${camposComuns},
+  "capa": select(
+    capa.asset->metadata.dimensions.aspectRatio > 2.1 => coalesce(
+      galeria[asset._ref in [
+        "image-fe0489ce54c0f9ba0b7c5f07c0afa4e6e866e31d-1440x900-webp",
+        "image-6c51b096c87d9ec09de43f6b5f8b2e68054c63c8-1440x900-webp",
+        "image-e144c04547ec3b8e333d7350ed86cec0cbf74036-1440x900-webp",
+        "image-796fb1fcb9fc5be16fd1fdab3965b121bc6e0637-1440x900-webp"
+      ]][0],
+      galeria[defined(asset._ref)][0], capa
+    ), capa
+  ) ${camposImagem}
 `;
 
 const ordemPadrao = /* groq */ `order(ordem asc, nome asc)`;
@@ -41,19 +60,29 @@ export const queryImoveis = defineQuery(/* groq */ `
   *[_type == "imovel" && publicado == true] | ${ordemPadrao} { ${camposCard} }
 `);
 
+// Só o catálogo precisa das URLs das prévias. As fotos são baixadas no clique.
+export const queryCatalogo = defineQuery(/* groq */ `
+  *[_type == "imovel" && publicado == true] | ${ordemPadrao} {
+    ${camposCard},
+    "amostras": galeria[defined(asset._ref)][0...3] {
+      "url": asset->url, "aspecto": asset->metadata.dimensions.aspectRatio
+    }
+  }
+`);
+
 /** Seis lançamentos mais recentes da home, sem depender de marcação manual. */
 export const queryImoveisDestaque = defineQuery(/* groq */ `
   *[_type == "imovel" && publicado == true && status == "lancamento"]
   | order(_createdAt desc, ordem asc, nome asc) [0...6] {
-    ${camposCard},
-    "imagemHero": coalesce(galeria[0], capa) ${camposImagem}
+    ${camposCard}
   }
 `);
 
 /** Página do imóvel — aqui sim vale trazer tudo. */
 export const queryImovel = defineQuery(/* groq */ `
   *[_type == "imovel" && publicado == true && slug.current == $slug][0] {
-    ${camposCard},
+    ${camposComuns},
+    "capa": capa ${camposImagem},
     "locais": locais[] { tipo, endereco, waze, googleMaps },
     coordenadas,
     "textoRegiao": regiao->descricao,
@@ -159,5 +188,5 @@ export const queryImovelParaLead = defineQuery(/* groq */ `
 
 /** Documentos técnicos temporários do limitador, nunca expostos pelo site. */
 export const queryControlesTaxaExpirados = defineQuery(/* groq */ `
-  *[_type == "controleTaxaLead" && expiraEm < $agora]._id [0...20]
+  *[_type == "controleTaxaLead" && _id in path("drafts.controleTaxaLead.**") && expiraEm < $agora][0...20]._id
 `);

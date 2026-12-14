@@ -54,7 +54,7 @@ export function PlantaAmpliavel({
       <Modal
         open={aberta}
         onOpenChange={setAberta}
-        titulo={rotulo ? `${rotulo} — planta ampliada` : "Planta ampliada"}
+        titulo={rotulo ? `${rotulo}, planta ampliada` : "Planta ampliada"}
         tituloOculto
         className="bg-noite-950 max-w-6xl p-2 shadow-[var(--shadow-lift)] sm:p-4"
       >

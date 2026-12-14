@@ -13,7 +13,8 @@ const politicaDeConteudo = [
   "media-src 'self' https://cdn.sanity.io",
   "worker-src 'self' blob:",
   "object-src 'none'",
-  "base-uri 'self'",
+  "base-uri 'none'",
+  "script-src-attr 'none'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   ...(emDesenvolvimento ? [] : ["upgrade-insecure-requests"]),
@@ -35,6 +36,12 @@ const cabecalhosSeguranca = [
 ];
 
 const cabecalhosStudio = [
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
   { key: "Referrer-Policy", value: "same-origin" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -46,18 +53,19 @@ const nextConfig = {
   // O conteudo vem do Sanity e muda pouco, entao quase tudo entra no shell estatico
   // e o webhook do Studio invalida por tag. Ver docs/PLANO-DE-ACAO.md Fase 3.
   cacheComponents: true,
+  // A única ação pública recebe campos de texto, sem upload.
+  experimental: { serverActions: { bodySizeLimit: "64kb" } },
 
   images: {
     // AVIF primeiro: os renders dos books e as fotos da Cury sao pesados.
     formats: ["image/avif", "image/webp"],
-    // Fotografia imobiliaria perde muito detalhe abaixo de 75. Os cards e o hero
-    // usam 80; galerias e plantas ampliadas usam 90.
-    qualities: [75, 80, 90],
+    // Miniaturas usam 86, galeria e vitrine 80 e plantas 90. O zoom usa a URL do CDN.
+    qualities: [75, 80, 86, 90],
     loader: "custom",
     loaderFile: "./src/lib/sanity/image-loader.ts",
     remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
     // Larguras alinhadas aos breakpoints do catalogo, evita gerar variantes inuteis.
-    deviceSizes: [360, 480, 640, 828, 1080, 1280, 1440, 1920],
+    deviceSizes: [360, 416, 480, 640, 720, 828, 960, 1080, 1280, 1440, 1920],
     imageSizes: [64, 96, 128, 256, 384],
   },
 

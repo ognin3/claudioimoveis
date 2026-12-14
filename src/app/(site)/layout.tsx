@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import "./internas.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MetaPixel } from "@/components/conversao/MetaPixel";
@@ -14,7 +16,9 @@ export default function LayoutSite({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <Footer />
-      <MetaPixel />
+      <Suspense fallback={null}>
+        <MetaPixel />
+      </Suspense>
     </>
   );
 }
