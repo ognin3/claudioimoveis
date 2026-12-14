@@ -1,3 +1,4 @@
+import { destinoMapa } from "@/lib/mapas";
 import { MapPin, Navigation } from "lucide-react";
 import type { Local, TipoLocal } from "@/types/imovel";
 
@@ -95,7 +96,7 @@ export function LocalizacaoImovel({
             src={urlMapa}
             title={`Mapa da localização do ${nome}`}
             loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
+            referrerPolicy="strict-origin"
             allowFullScreen
             className="h-full w-full"
           />
@@ -105,22 +106,8 @@ export function LocalizacaoImovel({
   );
 }
 
-function destinoMapa(url: string, endereco: string, servico: "waze" | "google") {
-  const destino = new URL(url);
-  const parametro = servico === "waze" ? "ll" : "daddr";
-  // A fonte publicou a latitude positiva deste stand. Outros imóveis com o
-  // mesmo endereço confirmam -22.89721,-43.20472; não alterar o geoponto do prédio.
-  if (
-    endereco.startsWith("Via Binário do Porto, 778,") &&
-    destino.searchParams.get(parametro) === "22.89721,-43.20472"
-  ) {
-    destino.searchParams.set(parametro, "-22.89721,-43.20472");
-    return destino.toString();
-  }
-  return url;
-}
-
-function AtalhoMapa({ href, rotulo }: { href: string; rotulo: string }) {
+function AtalhoMapa({ href, rotulo }: { href: string | null; rotulo: string }) {
+  if (!href) return null;
   return (
     <a
       href={href}

@@ -83,14 +83,14 @@ todo o cache.
 1. O visitante chega por uma página ou anúncio com UTMs e, quando aplicável, `fbclid`.
 2. Após autorização opcional de marketing, somente UTMs aprovadas e IDs numéricos de campanha/criativo são preservados; novas campanhas substituem o conjunto anterior. Recusa não bloqueia contato.
 3. O formulário envia os dados para `src/app/(site)/actions/lead.ts`.
-4. O servidor identifica a origem da requisição e aplica limite de tentativas.
-5. Zod normaliza nome, telefone, e-mail, consentimento e campos de campanha.
-6. Honeypot e tempo de preenchimento rejeitam automação simples.
-7. Se houver imóvel, o servidor consulta o Sanity e ignora nome/bairro enviados pelo cliente.
+4. A ação aceita até 64 KiB incluindo os metadados do formulário. O servidor valida campos de texto, tamanho e autorização de contato antes de acessar o Sanity.
+5. O preenchimento do campo reservado a robôs e o tempo de preenchimento são verificados.
+6. O servidor aplica o limite de cinco tentativas válidas por janela de dez minutos.
+7. Se houver imóvel, o servidor consulta o nome e o bairro no Sanity pelo identificador recebido.
 8. A origem aceita apenas rotas públicas do próprio site, sem query ou fragmento.
 9. O lead é criado como `drafts.lead.<eventId>` no Sanity com autorização de contato e declaração versionada/datada de marketing.
 10. Resend e, somente com autorização de marketing, Meta CAPI são executados com timeout.
-11. O navegador recebe apenas sucesso, `eventId` e a URL segura do WhatsApp.
+11. O navegador recebe o resultado, `eventId` e a opção de marketing. A confirmação usa um cookie assinado válido por dez minutos, restrito à página de agradecimento.
 
 O lead é salvo antes das integrações. Assim, uma indisponibilidade do Meta ou do e-mail não
 faz o contato desaparecer.
@@ -126,7 +126,16 @@ autenticados e o token server-side acessam esses documentos.
 
 Em produção, o limitador usa documentos técnicos privados por janela de dez minutos. O IP é
 transformado por HMAC antes de compor o identificador; o endereço bruto não é armazenado.
-Controles expirados são removidos gradualmente.
+A remoção dos contadores vencidos ocorre após a resposta, em lotes de até 20.
+
+Na Vercel, usa-se o endereço encaminhado pela plataforma. Nos demais ambientes,
+o último proxy precisa sobrescrever o cabeçalho de origem ou anexar o IP real do visitante
+ao final de `X-Forwarded-For`. Verifique essa configuração na hospedagem antes da publicação.
+Se o endereço estiver ausente ou for inválido, as requisições compartilham um único limite.
+
+O processamento dos contatos não registra corpos de respostas externas, dados dos
+formulários nem objetos de erro das integrações. Na prévia, use apenas dados fictícios.
+
 
 ### Navegador e rede
 
@@ -134,7 +143,7 @@ Controles expirados são removidos gradualmente.
 clickjacking e MIME sniffing. O Studio recebe um conjunto reduzido porque autenticação e
 previews possuem necessidades próprias.
 
-Fetches externos têm timeout. O webhook usa assinatura. Queries recebem parâmetros em vez
+Resend e Meta usam timeout e recusam redirecionamentos. O webhook verifica a assinatura do Sanity, limita o corpo a 1 MiB e valida o tipo e o slug antes de atualizar o cache. Queries recebem parâmetros em vez
 de concatenar conteúdo enviado pelo visitante.
 
 ## 9. Organização visual

@@ -188,5 +188,5 @@ export const queryImovelParaLead = defineQuery(/* groq */ `
 
 /** Documentos técnicos temporários do limitador, nunca expostos pelo site. */
 export const queryControlesTaxaExpirados = defineQuery(/* groq */ `
-  *[_type == "controleTaxaLead" && expiraEm < $agora]._id [0...20]
+  *[_type == "controleTaxaLead" && _id in path("drafts.controleTaxaLead.**") && expiraEm < $agora][0...20]._id
 `);

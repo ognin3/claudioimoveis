@@ -1,6 +1,7 @@
 "use client";
 
 import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
+import { destaquesCatalogo } from "@/lib/destaques-catalogo";
 import { CapaCatalogo } from "./CapaCatalogo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -116,6 +117,8 @@ export function Catalogo({
     if (texto.trim()) busca.set("q", texto.trim());
     else busca.delete("q");
     const qs = busca.toString();
+    // O Pixel não deve acompanhar consultas privadas na URL do catálogo.
+    if (qs) window.fbq?.("consent", "revoke");
     window.history.replaceState(null, "", qs ? `/imoveis?${qs}` : "/imoveis");
     setVisiveis(POR_PAGINA);
     if (!sheetAberto) mostrarInicio();
@@ -249,16 +252,10 @@ export function Catalogo({
     </div>
   );
 
-  const cenas = useMemo(() => {
-    if (somenteFavoritos) return base.slice(0, 3);
-    const slugs = [
-      "the-pier-residencial",
-      "heitor-dos-prazeres-colombina",
-      "alto-sao-cristovao",
-    ];
-    const selecionados = slugs.flatMap((slug) => base.find((i) => i.slug === slug) ?? []);
-    return (selecionados.length ? selecionados : base).slice(0, 3);
-  }, [base, somenteFavoritos]);
+  const cenas = useMemo(
+    () => (somenteFavoritos ? base.slice(0, 3) : destaquesCatalogo(base)),
+    [base, somenteFavoritos],
+  );
 
   return (
     <>
@@ -493,7 +490,6 @@ export function Catalogo({
                     >
                       <CardImovel
                         imovel={imovel}
-                        prioridade={i === 0}
                         nivelTitulo="h2"
                         sizes={
                           lista

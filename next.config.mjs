@@ -13,7 +13,8 @@ const politicaDeConteudo = [
   "media-src 'self' https://cdn.sanity.io",
   "worker-src 'self' blob:",
   "object-src 'none'",
-  "base-uri 'self'",
+  "base-uri 'none'",
+  "script-src-attr 'none'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   ...(emDesenvolvimento ? [] : ["upgrade-insecure-requests"]),
@@ -35,6 +36,12 @@ const cabecalhosSeguranca = [
 ];
 
 const cabecalhosStudio = [
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
   { key: "Referrer-Policy", value: "same-origin" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -46,6 +53,8 @@ const nextConfig = {
   // O conteudo vem do Sanity e muda pouco, entao quase tudo entra no shell estatico
   // e o webhook do Studio invalida por tag. Ver docs/PLANO-DE-ACAO.md Fase 3.
   cacheComponents: true,
+  // A única ação pública recebe campos de texto, sem upload.
+  experimental: { serverActions: { bodySizeLimit: "64kb" } },
 
   images: {
     // AVIF primeiro: os renders dos books e as fotos da Cury sao pesados.

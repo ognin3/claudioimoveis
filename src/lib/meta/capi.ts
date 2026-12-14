@@ -66,6 +66,7 @@ export async function enviarLeadMeta(evento: EventoLeadMeta): Promise<void> {
     `https://graph.facebook.com/${versao}/${encodeURIComponent(pixelId)}/events`,
     {
       method: "POST",
+      redirect: "error",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
       cache: "no-store",
@@ -73,8 +74,5 @@ export async function enviarLeadMeta(evento: EventoLeadMeta): Promise<void> {
     },
   );
 
-  if (!resposta.ok) {
-    const detalhe = await resposta.text();
-    throw new Error(`Meta CAPI ${resposta.status}: ${detalhe.slice(0, 300)}`);
-  }
+  if (!resposta.ok) throw new Error(`Meta CAPI ${resposta.status}`);
 }

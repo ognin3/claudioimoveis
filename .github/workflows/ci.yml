@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Preparar Node.js
         uses: actions/setup-node@v7
@@ -37,7 +39,10 @@ jobs:
         run: npm ci
 
       - name: Auditar dependências
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
+
+      - name: Testar regras de negócio e privacidade
+        run: node --test tests/*.test.mts
 
       - name: Verificar TypeScript
         run: npm run typecheck
