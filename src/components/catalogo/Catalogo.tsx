@@ -71,7 +71,8 @@ export function Catalogo({
   const pesquisa = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const campo = pesquisa.current;
-    if (campo && campo.value.trim() !== termo) campo.value = termo;
+    const atual = new URLSearchParams(window.location.search).get("q") ?? "";
+    if (campo && atual === termo && campo.value.trim() !== termo) campo.value = termo;
   }, [termo]);
   const [lista, mudarVista] = useState(false);
   const barra = useRef<HTMLDivElement>(null);
@@ -97,10 +98,23 @@ export function Catalogo({
     }
   }
 
-  function navegar(novos: Filtros, novaOrdem: Ordenacao = ordem, texto = termo) {
+  function navegar(
+    novos: Filtros,
+    novaOrdem: Ordenacao = ordem,
+    texto = pesquisa.current?.value ?? termo,
+  ) {
     const busca = new URLSearchParams(escreverFiltros(novos, novaOrdem));
     if (somenteFavoritos) busca.set("favoritos", "1");
+    atualizarBusca(texto, busca);
+  }
+
+  // A URL já reflete o último clique mesmo antes de o Next atualizar useSearchParams.
+  function atualizarBusca(
+    texto: string,
+    busca = new URLSearchParams(window.location.search),
+  ) {
     if (texto.trim()) busca.set("q", texto.trim());
+    else busca.delete("q");
     const qs = busca.toString();
     window.history.replaceState(null, "", qs ? `/imoveis?${qs}` : "/imoveis");
     setVisiveis(POR_PAGINA);
@@ -261,7 +275,7 @@ export function Catalogo({
                 ref={pesquisa}
                 defaultValue={termo}
                 maxLength={90}
-                onChange={(e) => navegar(filtros, ordem, e.target.value)}
+                onChange={(e) => atualizarBusca(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.currentTarget.blur();
@@ -273,7 +287,7 @@ export function Catalogo({
                 <button
                   type="button"
                   aria-label="Limpar busca"
-                  onClick={() => navegar(filtros, ordem, "")}
+                  onClick={() => atualizarBusca("")}
                 >
                   <X size={17} aria-hidden />
                 </button>
