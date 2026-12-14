@@ -40,7 +40,7 @@ export function LocalizacaoImovel({
   const urlMapa = `https://www.google.com/maps?q=${encodeURIComponent(consulta)}&z=15&output=embed`;
 
   return (
-    <section className="mt-16">
+    <section id="localizacao" className="mt-16">
       <h2 className="flex items-center gap-2.5 text-[length:var(--text-h3)] font-semibold">
         <MapPin className="text-ouro-400 size-6 shrink-0" aria-hidden />
         Localização

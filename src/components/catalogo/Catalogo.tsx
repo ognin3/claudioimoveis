@@ -1,11 +1,21 @@
 "use client";
 
 import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
-import { Panorama } from "@/components/ui/Panorama";
-import { useMemo, useState } from "react";
+import { CapaCatalogo } from "./CapaCatalogo";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronRight, Heart, SlidersHorizontal } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import {
+  BedDouble,
+  Building2,
+  ChevronDown,
+  Heart,
+  LayoutGrid,
+  List,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Chip, ChipToggle } from "@/components/ui/Chip";
 import { Select } from "@/components/ui/Select";
@@ -20,6 +30,7 @@ import {
   ROTULOS_ZONA,
   alternar,
   aplicarFiltros,
+  buscarPorTexto,
   escreverFiltros,
   filtrosVazios,
   lerFiltros,
@@ -43,14 +54,6 @@ const OPCOES_ORDEM = [
   { valor: "az", rotulo: "Nome (A a Z)" },
 ] as const;
 
-/**
- * Catalogo. Layout inspirado nos portais de imovel: coluna fixa de filtros a
- * esquerda no desktop, resultados a direita, contagem sempre visivel.
- *
- * A coluna e `sticky` de proposito — o portal ensina que rolar a lista sem
- * perder o filtro de vista e o que faz a pessoa refinar em vez de desistir.
- * No mobile a mesma coluna vira bottom sheet.
- */
 export function Catalogo({
   imoveis,
   regioes,
@@ -60,11 +63,18 @@ export function Catalogo({
   regioes: RegiaoResumo[];
   construtoras: ConstrutoraResumo[];
 }) {
-  const router = useRouter();
   const params = useSearchParams();
   const filtros = useMemo(() => lerFiltros(new URLSearchParams(params)), [params]);
   const ordem = (params.get("ordem") ?? "destaque") as Ordenacao;
 
+  const termo = params.get("q") ?? "";
+  const pesquisa = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const campo = pesquisa.current;
+    if (campo && campo.value.trim() !== termo) campo.value = termo;
+  }, [termo]);
+  const [lista, mudarVista] = useState(false);
+  const barra = useRef<HTMLDivElement>(null);
   const [sheetAberto, setSheetAberto] = useState(false);
   const [visiveis, setVisiveis] = useState(POR_PAGINA);
 
@@ -75,17 +85,29 @@ export function Catalogo({
     [somenteFavoritos, favoritos, imoveis],
   );
   const resultados = useMemo(
-    () => ordenar(aplicarFiltros(base, filtros), ordem),
-    [base, filtros, ordem],
+    () => ordenar(buscarPorTexto(aplicarFiltros(base, filtros), termo), ordem),
+    [base, filtros, ordem, termo],
   );
 
-  function navegar(novos: Filtros, novaOrdem: Ordenacao = ordem) {
+  function mostrarInicio() {
+    const el = barra.current;
+    if (!el || !el.parentElement) return;
+    if (el.parentElement.getBoundingClientRect().top < 0) {
+      el.parentElement.scrollIntoView({ behavior: "instant" });
+    }
+  }
+
+  function navegar(novos: Filtros, novaOrdem: Ordenacao = ordem, texto = termo) {
     const busca = new URLSearchParams(escreverFiltros(novos, novaOrdem));
     if (somenteFavoritos) busca.set("favoritos", "1");
+    if (texto.trim()) busca.set("q", texto.trim());
     const qs = busca.toString();
-    // `scroll: false`: mexer no filtro nao deve jogar a pessoa para o topo.
-    router.replace(qs ? `/imoveis?${qs}` : "/imoveis", { scroll: false });
+    window.history.replaceState(null, "", qs ? `/imoveis?${qs}` : "/imoveis");
     setVisiveis(POR_PAGINA);
+    if (!sheetAberto) mostrarInicio();
+  }
+  function limpar() {
+    navegar(filtrosVazios, ordem, "");
   }
 
   const regioesPorZona = useMemo(() => {
@@ -213,122 +235,154 @@ export function Catalogo({
     </div>
   );
 
-  const vista = somenteFavoritos
-    ? base[0]
-    : (imoveis.find((item) => item.slug === "heitor-dos-prazeres-colombina") ??
-      imoveis[0]);
+  const cenas = useMemo(() => {
+    if (somenteFavoritos) return base.slice(0, 3);
+    const slugs = [
+      "the-pier-residencial",
+      "heitor-dos-prazeres-colombina",
+      "alto-sao-cristovao",
+    ];
+    const selecionados = slugs.flatMap((slug) => base.find((i) => i.slug === slug) ?? []);
+    return (selecionados.length ? selecionados : base).slice(0, 3);
+  }, [base, somenteFavoritos]);
 
   return (
-    <div className="container-site catalogo-interno pt-5 pb-20 sm:pt-8">
-      <header className="capa-interna capa-catalogo">
-        <Panorama foto={vista?.capa?.url} prioridade />
-        <nav
-          aria-label="Você está em"
-          className="hidden font-sans text-xs text-white/90 sm:block"
-        >
-          <ol className="flex items-center gap-1.5">
-            <li>
-              <Link href="/" className="hover:text-noite-300 transition-colors">
-                Início
-              </Link>
-            </li>
-            <li aria-hidden>
-              <ChevronRight className="size-3.5" />
-            </li>
-            <li aria-current="page" className="text-noite-300">
-              Imóveis
-            </li>
-          </ol>
-        </nav>
-
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <h1 className="titulo-interno">
-            {somenteFavoritos ? (
-              <>
-                Meus <em>favoritos</em>
-              </>
-            ) : (
-              <>
-                Imóveis no <em>Rio e região</em>
-              </>
-            )}
-          </h1>
-          <Link
-            className={
-              somenteFavoritos ? "link-seta gap-2" : "link-seta gap-2 max-sm:hidden"
-            }
-            href={somenteFavoritos ? "/imoveis" : "/imoveis?favoritos=1"}
-          >
-            <Heart className="order-last" aria-hidden />
-            {somenteFavoritos ? "Ver todos os imóveis" : "Meus favoritos"}
-          </Link>
-        </div>
-      </header>
-      {somenteFavoritos && base.length === 0 ? (
-        <div className="py-20 text-center">
-          <Heart
-            aria-hidden
-            strokeWidth={1.3}
-            className="text-ouro-400 mx-auto mb-5 size-12"
-          />
-          <p className="font-display text-noite-50 text-2xl">
-            Nenhum imóvel salvo por aqui
-          </p>
-          <p className="mx-auto mt-3 max-w-sm">
-            Toque no coração de um imóvel para guardá-lo neste navegador e comparar
-            depois.
-          </p>
-          <Link href="/imoveis" className={buttonClasses("primary", "md", "mt-7")}>
-            Explorar imóveis
-          </Link>
-        </div>
-      ) : (
-        <div className="mt-4 sm:mt-7 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-7">
-          {/* ------------------------------------------------ Coluna de filtros */}
-          <aside className="hidden lg:block">
-            <div className="border-noite-800 bg-noite-900 sticky top-24 max-h-[calc(100dvh-8rem)] [scrollbar-width:thin] [scrollbar-color:var(--color-noite-600)_transparent] overflow-y-auto rounded-2xl border px-4 py-1">
-              <div className="border-noite-800 flex items-center justify-between border-b py-4">
-                <p className="text-noite-50 font-sans text-sm font-semibold">Filtros</p>
-                {temFiltroAtivo(filtros) && (
-                  <button
-                    type="button"
-                    onClick={() => navegar(filtrosVazios)}
-                    className="text-ouro-400 hover:text-ouro-300 font-sans text-xs font-medium"
-                  >
-                    Limpar ({qtdFiltros})
-                  </button>
-                )}
-              </div>
-              {controles}
+    <>
+      <CapaCatalogo cenas={cenas} salvos={somenteFavoritos} />
+      <div className="container-site catalogo-interno resultado-catalogo">
+        {base.length > 0 && (
+          <div className="barra-catalogo" ref={barra}>
+            <div className="campo-busca">
+              <Search size={21} aria-hidden />
+              <input
+                type="search"
+                aria-label="Buscar imóveis"
+                placeholder="Buscar imóvel ou bairro"
+                ref={pesquisa}
+                defaultValue={termo}
+                maxLength={90}
+                onChange={(e) => navegar(filtros, ordem, e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.currentTarget.blur();
+                    mostrarInicio();
+                  }
+                }}
+              />
+              {termo && (
+                <button
+                  type="button"
+                  aria-label="Limpar busca"
+                  onClick={() => navegar(filtros, ordem, "")}
+                >
+                  <X size={17} aria-hidden />
+                </button>
+              )}
             </div>
-          </aside>
-
-          {/* --------------------------------------------------- Resultados */}
+            <label className="campo-opcao">
+              <BedDouble aria-hidden size={21} />
+              <select
+                aria-label="Quartos"
+                value={filtros.quartos.length > 1 ? "varios" : (filtros.quartos[0] ?? "")}
+                onChange={(e) =>
+                  navegar({
+                    ...filtros,
+                    quartos: e.target.value ? [Number(e.target.value)] : [],
+                  })
+                }
+              >
+                <option value="">Quartos</option>
+                {filtros.quartos.length > 1 && (
+                  <option disabled value="varios">
+                    Várias opções
+                  </option>
+                )}
+                {ROTULOS_QUARTOS.map(({ valor, rotulo }) => (
+                  <option key={valor} value={valor}>
+                    {rotulo}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} aria-hidden />
+            </label>
+            <label className="campo-opcao">
+              <Building2 size={20} aria-hidden />
+              <select
+                aria-label="Situação da obra"
+                value={filtros.status.length > 1 ? "varios" : (filtros.status[0] ?? "")}
+                onChange={(e) =>
+                  navegar({
+                    ...filtros,
+                    status: e.target.value ? [e.target.value as StatusImovel] : [],
+                  })
+                }
+              >
+                <option value="">Situação da obra</option>
+                {filtros.status.length > 1 && (
+                  <option disabled value="varios">
+                    Várias opções
+                  </option>
+                )}
+                {STATUS.map((valor) => (
+                  <option key={valor} value={valor}>
+                    {rotuloStatus[valor]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} aria-hidden />
+            </label>
+            <button
+              className="abrir-filtros"
+              type="button"
+              aria-label={qtdFiltros ? `Filtrar ${qtdFiltros} filtros ativos` : "Filtrar"}
+              onClick={() => setSheetAberto(true)}
+            >
+              <SlidersHorizontal size={18} aria-hidden />
+              <span>Filtrar</span>
+              {qtdFiltros > 0 && <b>{qtdFiltros}</b>}
+            </button>
+          </div>
+        )}
+        {somenteFavoritos && base.length === 0 ? (
+          <div className="py-20 text-center">
+            <Heart
+              aria-hidden
+              strokeWidth={1.3}
+              className="text-ouro-400 mx-auto mb-5 size-12"
+            />
+            <p className="font-display text-noite-50 text-2xl">
+              Nenhum imóvel salvo por aqui
+            </p>
+            <p className="mx-auto mt-3 max-w-sm">
+              Toque no coração de um imóvel para guardá-lo neste navegador e comparar
+              depois.
+            </p>
+            <Link href="/imoveis" className={buttonClasses("primary", "md", "mt-7")}>
+              Explorar imóveis
+            </Link>
+          </div>
+        ) : (
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-noite-200 text-sm font-medium" role="status">
-                <strong className="text-noite-50 text-lg font-semibold tabular-nums">
-                  {resultados.length}
-                </strong>{" "}
+            <div className="acoes-resultados">
+              <p role="status">
+                <strong>{resultados.length}</strong>{" "}
                 {resultados.length === 1 ? "imóvel encontrado" : "imóveis encontrados"}
               </p>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSheetAberto(true)}
-                  className="max-sm:gap-1.5 max-sm:px-3 lg:hidden"
+              <div className="ordem-catalogo">
+                <Link
+                  className="link-favoritos"
+                  aria-label={
+                    somenteFavoritos ? "Ver todos os imóveis" : "Meus favoritos"
+                  }
+                  href={somenteFavoritos ? "/imoveis" : "/imoveis?favoritos=1"}
                 >
-                  <SlidersHorizontal className="size-4" aria-hidden />
-                  Filtrar
-                  {qtdFiltros > 0 && (
-                    <span className="bg-ouro-400 text-noite-950 ml-1 grid size-5 place-items-center rounded-full text-xs font-semibold">
-                      {qtdFiltros}
-                    </span>
-                  )}
-                </Button>
-
+                  <Heart
+                    size={17}
+                    fill={somenteFavoritos ? "currentColor" : "none"}
+                    aria-hidden
+                  />
+                  <span>{somenteFavoritos ? "Todos os imóveis" : "Meus favoritos"}</span>
+                </Link>
                 <Select
                   rotuloAcessivel="Ordenar imóveis"
                   valor={ordem}
@@ -336,6 +390,24 @@ export function Catalogo({
                   opcoes={OPCOES_ORDEM}
                   className="h-11 text-xs max-sm:px-3 sm:text-sm"
                 />
+                <div className="modo-catalogo">
+                  <button
+                    type="button"
+                    aria-label="Exibir em grade"
+                    aria-pressed={!lista}
+                    onClick={() => mudarVista(false)}
+                  >
+                    <LayoutGrid size={18} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Exibir em lista"
+                    aria-pressed={lista}
+                    onClick={() => mudarVista(true)}
+                  >
+                    <List size={20} aria-hidden />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -386,7 +458,7 @@ export function Catalogo({
                 ))}
                 <button
                   type="button"
-                  onClick={() => navegar(filtrosVazios)}
+                  onClick={limpar}
                   className="text-ouro-400 hover:text-ouro-300 ml-1 font-sans text-sm font-medium underline underline-offset-2"
                 >
                   Limpar filtros
@@ -395,10 +467,10 @@ export function Catalogo({
             )}
 
             {resultados.length === 0 ? (
-              <VazioSemResultado onLimpar={() => navegar(filtrosVazios)} />
+              <VazioSemResultado onLimpar={limpar} />
             ) : (
               <>
-                <div className="mt-6 grid gap-5 sm:grid-cols-2 min-[87.5rem]:grid-cols-3">
+                <div className="grade-imoveis" data-lista={lista || undefined}>
                   {resultados.slice(0, visiveis).map((imovel, i) => (
                     <ScrollReveal
                       key={imovel.id}
@@ -409,7 +481,11 @@ export function Catalogo({
                         imovel={imovel}
                         prioridade={i === 0}
                         nivelTitulo="h2"
-                        sizes="(min-width: 1400px) and (min-resolution: 1.5dppx) 320px, (min-width: 1024px) and (min-resolution: 1.5dppx) calc(45vw - 150px), (min-width: 1024px) 480px, (min-width: 640px) 46vw, calc(100vw - 40px)"
+                        sizes={
+                          lista
+                            ? "(min-width: 1440px) 580px, (min-width: 640px) 44vw, calc(100vw - 40px)"
+                            : "(min-width: 960px) and (max-resolution: 1.49dppx) 640px, (min-width: 1440px) 415px, (min-width: 960px) 30vw, (min-width: 640px) 46vw, calc(100vw - 40px)"
+                        }
                       />
                     </ScrollReveal>
                   ))}
@@ -429,20 +505,27 @@ export function Catalogo({
               </>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
       <Sheet
+        className="painel-filtros"
         open={sheetAberto}
         onOpenChange={setSheetAberto}
         titulo="Filtrar imóveis"
         rodape={
           <div className="flex gap-3">
             {temFiltroAtivo(filtros) && (
-              <Button variant="ghost" onClick={() => navegar(filtrosVazios)}>
+              <Button variant="ghost" onClick={limpar}>
                 Limpar
               </Button>
             )}
-            <Button className="flex-1" onClick={() => setSheetAberto(false)}>
+            <Button
+              className="flex-1"
+              onClick={() => {
+                setSheetAberto(false);
+                requestAnimationFrame(mostrarInicio);
+              }}
+            >
               Ver {resultados.length} {resultados.length === 1 ? "imóvel" : "imóveis"}
             </Button>
           </div>
@@ -450,7 +533,7 @@ export function Catalogo({
       >
         {controles}
       </Sheet>
-    </div>
+    </>
   );
 }
 

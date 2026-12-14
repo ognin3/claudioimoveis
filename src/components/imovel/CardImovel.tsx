@@ -1,3 +1,4 @@
+import { FotosCartao } from "@/components/catalogo/FotosCartao";
 import { FotoProxima } from "@/components/imovel/FotoProxima";
 import { fotoImovel } from "@/lib/sanity/fotos";
 import { Favorito } from "./Favorito";
@@ -30,6 +31,7 @@ export function CardImovel({
         ? `${imovel.areaMin.toLocaleString("pt-BR")} m²`
         : null;
 
+  const quantidade = imovel.totalFotos ? imovel.totalFotos + 1 : 0;
   const vagas = imovel.vagasMax ?? null;
 
   return (
@@ -47,13 +49,14 @@ export function CardImovel({
             className="motion-gallery-image object-cover"
           />
         </FotoProxima>
+        {imovel.amostras && <FotosCartao imovel={imovel} sizes={sizes} />}
         <div className="absolute top-4 left-4">
           <BadgeStatus status={imovel.status} />
         </div>
-        {imovel.totalFotos ? (
+        {quantidade ? (
           <span className="absolute right-4 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
             <Camera className="size-3.5" aria-hidden />
-            {imovel.totalFotos}
+            {quantidade}
           </span>
         ) : null}
       </div>
@@ -71,6 +74,7 @@ export function CardImovel({
         </p>
         <Titulo className="font-display mt-2 text-[1.45rem] leading-tight font-medium tracking-tight">
           <Link
+            prefetch={false}
             href={`/imovel/${imovel.slug}`}
             className="group-hover:text-ouro-200 flex justify-between gap-2 after:absolute after:inset-0"
           >

@@ -98,13 +98,20 @@ export function Header() {
           <Link
             prefetch={false}
             href="/imoveis?favoritos=1"
-            aria-label={`Meus favoritos (${favoritos.size})`}
+            aria-label={
+              favoritos.size
+                ? `Meus favoritos, ${favoritos.size} ${favoritos.size === 1 ? "imóvel" : "imóveis"}`
+                : "Meus favoritos"
+            }
             title="Meus favoritos"
             className="motion-button hover:text-ouro-300 relative grid size-11 place-items-center rounded-full text-white"
           >
             <Heart className="size-[1.35rem]" strokeWidth={1.65} aria-hidden />
             {favoritos.size > 0 && (
-              <span className="bg-ouro-400 text-noite-950 absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full text-[10px] font-bold">
+              <span
+                aria-hidden="true"
+                className="bg-ouro-400 text-noite-950 absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full text-[10px] font-bold"
+              >
                 {favoritos.size}
               </span>
             )}

@@ -31,6 +31,13 @@ export async function buscarImoveis(): Promise<CardImovel[]> {
   return prepararConteudo(await sanityClient.fetch(q.queryImoveis));
 }
 
+export async function buscarCatalogo(): Promise<CardImovel[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(tags.imoveis);
+  return prepararConteudo(await sanityClient.fetch(q.queryCatalogo));
+}
+
 export async function buscarImoveisDestaque(): Promise<CardImovel[]> {
   "use cache";
   cacheLife("max");

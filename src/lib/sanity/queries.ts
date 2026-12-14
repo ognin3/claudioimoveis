@@ -60,6 +60,16 @@ export const queryImoveis = defineQuery(/* groq */ `
   *[_type == "imovel" && publicado == true] | ${ordemPadrao} { ${camposCard} }
 `);
 
+// Só o catálogo precisa das URLs das prévias. As fotos são baixadas no clique.
+export const queryCatalogo = defineQuery(/* groq */ `
+  *[_type == "imovel" && publicado == true] | ${ordemPadrao} {
+    ${camposCard},
+    "amostras": galeria[defined(asset._ref)][0...3] {
+      "url": asset->url, "aspecto": asset->metadata.dimensions.aspectRatio
+    }
+  }
+`);
+
 /** Seis lançamentos mais recentes da home, sem depender de marcação manual. */
 export const queryImoveisDestaque = defineQuery(/* groq */ `
   *[_type == "imovel" && publicado == true && status == "lancamento"]

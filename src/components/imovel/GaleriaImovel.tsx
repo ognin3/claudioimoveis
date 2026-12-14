@@ -129,6 +129,17 @@ export function GaleriaImovel({
             rotuloAcessivel={`Fotos ampliadas de ${nome}`}
             inicial={ampliada}
             vizinhos={0}
+            atalhos={imagens.map((foto) => (
+              <Image
+                key={foto.url}
+                fill
+                src={fotoImovel(foto.url, "miniatura")}
+                sizes="84px"
+                quality={75}
+                alt=""
+                className="object-cover"
+              />
+            ))}
             miniaturas={miniaturas}
             focar
           >

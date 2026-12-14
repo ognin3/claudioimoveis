@@ -60,6 +60,7 @@ export type CardImovel = {
   vagasMax: number | null;
   /** Quantas fotos a galeria tem — vira o selo de contagem sobre a capa. */
   totalFotos: number | null;
+  amostras?: Array<Pick<ImagemSanity, "url" | "aspecto">> | null;
   capa: ImagemSanity;
 };
 

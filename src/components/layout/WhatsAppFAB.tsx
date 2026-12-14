@@ -8,10 +8,10 @@ import { IconeWhatsApp } from "@/components/ui/IconeWhatsApp";
  *
  * Server Component: e so uma ancora, nao precisa de JS.
  */
-export function WhatsAppFAB() {
+export function WhatsAppFAB({ imovel }: { imovel?: { nome: string; bairro: string } }) {
   return (
     <a
-      href={linkWhatsApp()}
+      href={linkWhatsApp(imovel ? { tipo: "imovel", ...imovel } : undefined)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar com o Cláudio no WhatsApp"

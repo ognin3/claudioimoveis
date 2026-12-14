@@ -44,16 +44,6 @@
   align-content: space-between;
   gap: clamp(2.25rem, 5vw, 5rem);
 }
-.capa-catalogo .link-seta {
-  padding: 0.7rem 1.1rem;
-  border: 1px solid #ffebc085;
-  background: #111c;
-  border-radius: 2rem;
-  color: var(--color-ouro-200);
-}
-.capa-catalogo .titulo-interno {
-  font-size: clamp(2.45rem, 4.6vw, 4.8rem);
-}
 .capa-regiao .titulo-interno span {
   display: block;
   font-size: 0.59em;
@@ -197,13 +187,6 @@
   }
 }
 @media (width < 48rem) {
-  .capa-catalogo {
-    min-height: 11rem;
-    align-items: end;
-  }
-  .capa-catalogo h1 em {
-    display: block;
-  }
   .capa-interna .panorama::after {
     background: linear-gradient(10deg, #090b0dfc, #101315b8 62%, #18141066);
   }
@@ -270,5 +253,94 @@
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
     }
+  }
+}
+
+.atalhos-ficha,
+.atalhos-ficha nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.3vw, 2.75rem);
+}
+.atalhos-ficha {
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-noite-700);
+}
+.atalhos-ficha nav {
+  flex-wrap: wrap;
+  row-gap: 0;
+  color: var(--color-ouro-300);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.atalhos-ficha nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.atalhos-ficha nav a:hover {
+  color: white;
+}
+.ficha-interna section[id] {
+  scroll-margin-top: 1rem;
+}
+.miniaturas-galeria {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  padding: 0.7rem;
+  scroll-padding-inline: 0.7rem;
+  scrollbar-width: thin;
+}
+.miniaturas-galeria button {
+  position: relative;
+  flex: none;
+  width: clamp(4rem, 8vw, 5.25rem);
+  aspect-ratio: 1.45;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  opacity: 0.62;
+  transition: opacity 0.35s;
+}
+.miniaturas-galeria button:is(:hover, :focus-visible, [aria-current]) {
+  opacity: 1;
+}
+.miniaturas-galeria button[aria-current] {
+  outline: 2px solid var(--color-ouro-300);
+  outline-offset: 2px;
+}
+@media (width<60rem) {
+  .atalhos-ficha {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.25rem;
+  }
+  .atalhos-ficha nav {
+    font-size: 0.82rem;
+  }
+}
+@media (width<40rem) {
+  .cabecalho-ficha {
+    flex-wrap: wrap;
+  }
+  .cabecalho-ficha > div:last-child {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .ficha-interna > div:has(.cabecalho-ficha) {
+    position: relative;
+    margin-top: 1rem;
+    padding-top: 0;
+  }
+  .ficha-interna nav[aria-label="Localização no site"] {
+    padding-right: 6.4rem;
+    min-height: 2.75rem;
+    margin-bottom: 0.8rem;
+    font-size: 0.8rem;
+    flex-wrap: wrap;
   }
 }
