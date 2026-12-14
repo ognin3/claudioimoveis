@@ -9,8 +9,9 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title("Conteúdo")
     .items([
+      S.documentTypeListItem("imovel").id("cadastro").title("Cadastrar ou editar imóvel"),
       S.listItem()
-        .title("Imóveis")
+        .title("Imóveis por situação")
         .child(
           S.list()
             .title("Imóveis")
