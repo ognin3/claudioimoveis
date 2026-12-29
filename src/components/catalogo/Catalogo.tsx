@@ -616,6 +616,7 @@ function VazioSemResultado({ onLimpar }: { onLimpar: () => void }) {
           Limpar filtros
         </Button>
         <a
+          data-whatsapp="catalogo"
           href={linkWhatsApp({ tipo: "catalogo" })}
           target="_blank"
           rel="noopener noreferrer"

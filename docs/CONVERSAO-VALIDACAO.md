@@ -3,14 +3,21 @@
 ## Fluxos implementados
 
 - Consentimento de contato obrigatório no formulário; marketing opcional, separado e desmarcado sem escolha anterior. A recusa não bloqueia o cadastro, notificação ou link WhatsApp.
-- Preferências globais pelo componente MetaPixel já montado no layout. Escolha versionada `claudio-marketing-v1` em localStorage, compartilhada entre formulários/abas; sem armazenamento, recusa segura. Atribuição consentida em sessionStorage, escopo da sessão.
+- Preferências globais pelo componente MetaPixel já montado no layout. Escolha versionada `claudio-marketing-v2` em localStorage (v2 cobre Meta e Google Analytics; autorização v1 pede nova escolha, recusa v1 continua valendo), compartilhada entre formulários/abas; sem armazenamento, recusa segura. Atribuição consentida em sessionStorage, escopo da sessão.
 - Pixel só carrega com autorização e ID configurado. Sem noscript automático. `autoConfig` desativado. Recusa revoga eventos e remove atribuição/cookies Meta acessíveis no domínio; não desfaz transmissões anteriores. Um script já carregado não pode ser descarregado, por isso a revogação usa a API de consentimento e os helpers também verificam a escolha.
 - Pixel/PageView/Lead permitem UTMs/fbclid aprovados; suprimem query desconhecida/inválida/duplicada, hash, referrer inseguro ou rota fora da allowlist. Referência segura: vazia, mesma origem com rota/parâmetros aprovados, ou raiz HTTPS sem query/hash de domínios de anúncio allowlisted (Meta/Google/Bing). Referências externas com caminho ou query permanecem bloqueadas. CAPI autorizada mede cadastro com URL limpa. Não se modifica a barra de endereço para contornar o limite.
-- CAPI só após gravação privada e autorização `granted-v1` enviada no formulário. Leitura de cookies publicitários só nesse ramo; helper CAPI também exige autorização. Sem configuração, não há envio. Consentimento no POST é uma declaração do navegador, não autenticação nem prova jurídica de consentimento.
-- Draft privado registra objeto `marketing` com autorizado (inclusive false), versão `v1` e registradoEm. Trata-se da escolha declarada no envio, não histórico de todas as escolhas. Nenhum registro existente ou CMS remoto foi mutado.
+- CAPI só após gravação privada e autorização `granted-v2` enviada no formulário. Leitura de cookies publicitários só nesse ramo; helper CAPI também exige autorização. Sem configuração, não há envio. Consentimento no POST é uma declaração do navegador, não autenticação nem prova jurídica de consentimento.
+- Draft privado registra objeto `marketing` com autorizado (inclusive false), versão `v2` e registradoEm. Trata-se da escolha declarada no envio, não histórico de todas as escolhas. Nenhum registro existente ou CMS remoto foi mutado.
 - Mesmo `eventId` do draft é devolvido ao navegador e usado em `event_id`/`eventID`: deduplicação preservada quando ambos os canais são possíveis. Lead não significa pessoa qualificada.
 - PageView aguarda a leitura inicial da escolha e guarda a última URL rastreada: reexecução do efeito e autorização repetida na mesma URL não reenviam o evento. Mudança de página rastreia a nova URL aprovada.
 - Proteções existentes de IP/HMAC, honeypot, timestamp, validação do imóvel, drafts e notificação foram mantidas. Integrações pós-cadastro não desfazem gravação; sucesso do formulário não prova entrega de e-mail, WhatsApp ou recepção pela Meta.
+
+## Google Analytics 4
+
+- Tudo passa por `src/lib/google/analytics.ts`; o ID público fica nesse arquivo. O gtag.js só é baixado depois da autorização.
+- `page_view` manual por mudança de caminho, com `page_location` e `page_referrer` sem query ou hash. Google signals e personalização de anúncios desligados.
+- Eventos: `clique_whatsapp` e `generate_lead`, com `origem` e slug do `imovel`. Novo botão de WhatsApp precisa de `data-whatsapp` (e `data-imovel`, se houver).
+- Recusar liga `ga-disable-<ID>` e apaga `_ga` e `_ga_*`.
 
 ## Atribuição sem dados pessoais
 

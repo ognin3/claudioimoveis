@@ -117,6 +117,7 @@ export function Header() {
             )}
           </Link>
           <a
+            data-whatsapp="cabecalho"
             href={linkWhatsApp()}
             target="_blank"
             rel="noopener noreferrer"

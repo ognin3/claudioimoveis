@@ -8,6 +8,7 @@ import { cadastrarLead, type EstadoLead } from "@/app/(site)/actions/lead";
 import { InputField } from "@/components/ui/Input";
 import { buttonClasses } from "@/components/ui/Button";
 import { dispararLeadMeta } from "@/lib/meta/pixel";
+import { medirEvento } from "@/lib/google/analytics";
 import { cn } from "@/lib/utils";
 import { CHAVE_ATRIBUICAO, EVENTO_MARKETING, escolherMarketing, marketingAutorizado } from "@/lib/meta/consent";
 import { limparAtribuicao, limparPagina } from "@/lib/meta/attribution";
@@ -15,12 +16,14 @@ import { limparAtribuicao, limparPagina } from "@/lib/meta/attribution";
 const estadoInicial: EstadoLead = {};
 
 type LeadFormProps = {
-  imovel?: { id: string; nome: string; bairro: string };
+  imovel?: { id: string; slug: string; nome: string; bairro: string };
+  /** Onde o formulário está, para a medição. */
+  origem: string;
   compacto?: boolean;
   className?: string;
 };
 
-export function LeadForm({ imovel, compacto = false, className }: LeadFormProps) {
+export function LeadForm({ imovel, origem, compacto = false, className }: LeadFormProps) {
   const [estado, action, pending] = useActionState(cadastrarLead, estadoInicial);
   const [telefone, setTelefone] = useState("");
   const [marketing, setMarketing] = useState(false);
@@ -49,8 +52,9 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
       return;
     redirecionou.current = true;
     if (estado.marketingAutorizado) dispararLeadMeta(estado.eventId, imovel?.nome);
+    medirEvento("generate_lead", { origem, imovel: imovel?.slug });
     router.push("/obrigado");
-  }, [estado, imovel?.nome, router]);
+  }, [estado, imovel?.nome, imovel?.slug, origem, router]);
 
   return (
     <form
@@ -75,7 +79,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
           const input = form.elements.namedItem(nome) as HTMLInputElement;
           input.value = atribuicao[nome as keyof typeof atribuicao] ?? "";
         }
-        (form.elements.namedItem("marketing") as HTMLInputElement).value = autorizado ? "granted-v1" : "denied";
+        (form.elements.namedItem("marketing") as HTMLInputElement).value = autorizado ? "granted-v2" : "denied";
         (form.elements.namedItem("pagina") as HTMLInputElement).value = limparPagina(location.href, location.origin);
       }}
       className={cn(
@@ -170,7 +174,7 @@ export function LeadForm({ imovel, compacto = false, className }: LeadFormProps)
       )}
       <label className="text-noite-300 mt-4 flex min-h-11 cursor-pointer items-start gap-3 text-xs leading-relaxed">
         <input type="checkbox" checked={marketing} onChange={(e) => escolherMarketing(e.target.checked)} className="accent-ouro-400 mt-0.5 size-4 shrink-0" />
-        <span>Opcional: autorizo cookies e envio à Meta de identificadores de contato e navegação para medir anúncios. Recusar não impede o contato. Posso alterar a escolha nas preferências de privacidade.</span>
+        <span>Opcional: autorizo cookies, o envio à Meta de identificadores de contato e navegação para medir anúncios e o uso do Google Analytics para medir visitas e cliques, sem meus dados de contato. Recusar não impede o contato. Posso alterar a escolha nas preferências de privacidade.</span>
       </label>
 
       {estado.mensagem && (

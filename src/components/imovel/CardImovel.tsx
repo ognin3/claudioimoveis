@@ -109,7 +109,13 @@ export function CardImovel({
         </dl>
         <div className="border-noite-700 mt-5 border-t pt-3">
           <LeadCaptureButton
-            imovel={{ id: imovel.id, nome: imovel.nome, bairro: imovel.regiao.nome }}
+            origem="card"
+            imovel={{
+              id: imovel.id,
+              slug: imovel.slug,
+              nome: imovel.nome,
+              bairro: imovel.regiao.nome,
+            }}
             rotulo="Consulte condições"
             className="text-ouro-400 hover:text-ouro-200 relative z-10 w-full justify-between bg-transparent px-0 text-sm hover:bg-transparent"
           />

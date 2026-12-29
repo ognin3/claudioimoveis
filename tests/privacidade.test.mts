@@ -29,7 +29,7 @@ test("contato exige consentimento e não presume marketing", () => {
   assert.ok(resultado.success);
   assert.equal(resultado.data.marketing, "denied");
   assert.equal(resultado.data.whatsapp, "5500000000000");
-  form.set("marketing", "granted-v1");
+  form.set("marketing", "granted-v2");
   form.delete("consentimento");
   assert.equal(validarLead(form).success, false);
 });

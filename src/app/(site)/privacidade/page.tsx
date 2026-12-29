@@ -34,10 +34,19 @@ export default function PaginaPrivacidade() {
           <p className="mt-2">Para proteger o formulário contra abuso, há limites de envio com um identificador derivado do IP por HMAC e registros com expiração. Essa proteção é independente da escolha de marketing. A infraestrutura de hospedagem também processa informações técnicas das requisições.</p>
         </section>
         <section>
-          <h2 className="text-noite-50 text-lg font-semibold">Marketing opcional e Meta</h2>
+          <h2 className="text-noite-50 text-lg font-semibold">Medição opcional: Meta</h2>
           <p className="mt-2">Somente com autorização de marketing e integrações configuradas, usamos Pixel e API de Conversões da Meta para medir anúncios. O Pixel pode usar cookies como _fbp e _fbc e transmitir informações de navegação. Permitimos apenas rotas públicas conhecidas e parâmetros de campanha aprovados em formato limitado. Query desconhecida, fragmento ou referência de navegação insegura impedem o carregamento e os eventos Pixel deste site, para evitar envio de dados pessoais em URLs. Referências externas só são permitidas na raiz, sem query, de domínios de anúncios aprovados.</p>
           <p className="mt-2">Após o cadastro autorizado, a API pode enviar à Meta telefone e e-mail transformados por SHA-256, além de IP, identificação do navegador, cookies de publicidade, página limpa e identificador do evento. Hash não é anonimização: a Meta pode associar esses identificadores às suas contas. IP, navegador e cookies não são enviados como hashes. Não vendemos seus dados.</p>
-          <p className="mt-2">A escolha é salva neste navegador. Você pode recusá-la ou alterá-la nas preferências de privacidade exibidas no site ou na opção do formulário. Recusar interrompe novos eventos de marketing e remove a atribuição local e os cookies Meta acessíveis neste domínio. Isso não apaga informações já transmitidas nem muda a escolha em outro navegador. Se o armazenamento local não funcionar, marketing fica desautorizado.</p>
+        </section>
+        <section>
+          <h2 className="text-noite-50 text-lg font-semibold">Medição opcional: Google Analytics</h2>
+          <p className="mt-2">Somente com a mesma autorização, usamos o Google Analytics para saber quais páginas são visitadas e quantas pessoas clicam no WhatsApp ou enviam o formulário. Sem autorização, o site não carrega o Google Analytics nem envia informações a ele.</p>
+          <p className="mt-2">O Google recebe o endereço da página sem busca, filtros ou parâmetros, o site de onde você veio (só o domínio), o imóvel e o botão usado, além de dados técnicos como IP, navegador, tipo de aparelho e um identificador guardado nos cookies _ga. Este site não envia ao Google Analytics seu nome, telefone, e-mail, mensagem ou o que você digitou na busca. Os recursos de anúncios personalizados do Google ficam desligados.</p>
+        </section>
+        <section>
+          <h2 className="text-noite-50 text-lg font-semibold">Como mudar sua escolha</h2>
+          <p className="mt-2">Uma só escolha vale para Meta e Google Analytics. Quem havia autorizado apenas a Meta precisa escolher de novo; quem havia recusado continua sem medição.</p>
+          <p className="mt-2">A escolha é salva neste navegador. Você pode recusá-la ou alterá-la nas preferências de privacidade exibidas no site ou na opção do formulário. Recusar interrompe novos eventos e remove a atribuição local e os cookies da Meta e do Google Analytics acessíveis neste domínio. Isso não apaga informações já transmitidas nem muda a escolha em outro navegador. Se o armazenamento local não funcionar, a medição fica desautorizada.</p>
         </section>
         <section>
           <h2 className="text-noite-50 text-lg font-semibold">Seus direitos e retenção</h2>

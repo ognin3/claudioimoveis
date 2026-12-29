@@ -399,14 +399,18 @@ export default async function PaginaImovel({
           <div className="top-24 space-y-4 [@media(min-width:64rem)_and_(min-height:65rem)]:sticky">
             <LeadForm
               compacto
+              origem="pagina-imovel"
               imovel={{
                 id: imovel.id,
+                slug: imovel.slug,
                 nome: imovel.nome,
                 bairro: imovel.regiao.nome,
               }}
             />
             <a
               className="text-ouro-300 hover:bg-noite-800 hidden min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 text-sm font-semibold lg:flex"
+              data-whatsapp="pagina-imovel"
+              data-imovel={imovel.slug}
               href={linkWhatsApp({
                 tipo: "imovel",
                 nome: imovel.nome,
@@ -447,7 +451,9 @@ export default async function PaginaImovel({
       </div>
 
       <MobileLeadCTA>
-        <WhatsAppFAB imovel={{ nome: imovel.nome, bairro: imovel.regiao.nome }} />
+        <WhatsAppFAB
+          imovel={{ slug: imovel.slug, nome: imovel.nome, bairro: imovel.regiao.nome }}
+        />
       </MobileLeadCTA>
     </article>
   );
