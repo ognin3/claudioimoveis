@@ -8,7 +8,7 @@ export const site = {
   nome: "Cláudio Imóveis",
   /** Obrigatorio no rodape de todas as paginas por exigencia do CRECI. */
   creci: "CRECI 103666",
-  email: "claudioshema2009@gmail.com",
+  email: "contato@claudioimoveis.com",
   instagram: "https://www.instagram.com/claudio_corretordeimoveis",
   instagramHandle: "@claudio_corretordeimoveis",
 
