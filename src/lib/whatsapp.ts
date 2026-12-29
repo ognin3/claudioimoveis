@@ -37,3 +37,8 @@ export function linkWhatsApp(origem: OrigemContato = { tipo: "geral" }): string 
   });
   return `https://api.whatsapp.com/send?${params.toString()}`;
 }
+
+/** Link direto para iniciar conversa com o cliente, usado no aviso interno ao bot. */
+export function linkWhatsAppCliente(whatsapp: string): string {
+  return `https://api.whatsapp.com/send?phone=${whatsapp.replace(/\D/g, "")}`;
+}

@@ -7,6 +7,8 @@ import { validarLead, enderecoCliente } from "@/lib/lead-validacao";
 import { clienteEscrita } from "@/lib/sanity/client";
 import { queryControlesTaxaExpirados, queryImovelParaLead } from "@/lib/sanity/queries";
 import { enviarLeadMeta } from "@/lib/meta/capi";
+import { enviarAvisoLead } from "@/lib/lead-aviso";
+import { linkWhatsAppCliente } from "@/lib/whatsapp";
 import { site } from "@/lib/site";
 import { limparAtribuicao, limparPagina } from "@/lib/meta/attribution";
 import {
@@ -199,18 +201,40 @@ export async function cadastrarLead(
     maxAge: LEAD_RECEIPT_MAX_AGE,
   });
 
-  const tarefas: Promise<unknown>[] = [
-    notificarLead({
-      nome: dados.nome,
-      whatsapp: dados.whatsapp,
-      email: dados.email || undefined,
-      imovel: imovel?.nome,
-      pagina,
-    }),
+  const mensagensFalha = {
+    email: "Falha na notificação por e-mail",
+    aviso: "Falha no aviso ao bot",
+    marketing: "Falha no evento de marketing",
+  } as const;
+  const tarefas: Array<{
+    nome: keyof typeof mensagensFalha;
+    promessa: Promise<void>;
+  }> = [
+    {
+      nome: "email",
+      promessa: notificarLead({
+        nome: dados.nome,
+        whatsapp: dados.whatsapp,
+        email: dados.email || undefined,
+        imovel: imovel?.nome,
+        pagina,
+      }),
+    },
+    {
+      nome: "aviso",
+      promessa: enviarAvisoLead({
+        nome: dados.nome,
+        whatsapp: dados.whatsapp,
+        imovel: imovel?.nome,
+        pagina,
+        linkWhatsapp: linkWhatsAppCliente(dados.whatsapp),
+      }),
+    },
   ];
   if (marketingAutorizado) {
-    tarefas.push(
-      enviarLeadMeta({
+    tarefas.push({
+      nome: "marketing",
+      promessa: enviarLeadMeta({
         marketingAutorizado: true,
         eventId,
         url: pagina,
@@ -222,14 +246,12 @@ export async function cadastrarLead(
         fbc: cookieStore.get("_fbc")?.value,
         imovel: imovel?.nome,
       }),
-    );
+    });
   }
-  const resultados = await Promise.allSettled(tarefas);
+  const resultados = await Promise.allSettled(tarefas.map((tarefa) => tarefa.promessa));
   resultados.forEach((resultado, indice) => {
     if (resultado.status === "rejected")
-      console.error(
-        indice === 0 ? "Falha na notificação por e-mail" : "Falha no evento de marketing",
-      );
+      console.error(mensagensFalha[tarefas[indice].nome]);
   });
 
   return {

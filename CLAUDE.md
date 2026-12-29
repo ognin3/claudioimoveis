@@ -333,6 +333,7 @@ META_CAPI_TEST_EVENT_CODE       # opcional
 RESEND_API_KEY                  # server-only
 RESEND_FROM_EMAIL
 LEAD_NOTIFICACAO_EMAIL
+LEAD_AVISO_WEBHOOK_URL          # server-only: URL https do webhook do bot
 ```
 
 ## 9. Estado atual
