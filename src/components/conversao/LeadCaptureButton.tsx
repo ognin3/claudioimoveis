@@ -8,16 +8,19 @@ import { Modal } from "@/components/ui/Modal";
 
 type ImovelLead = {
   id: string;
+  slug: string;
   nome: string;
   bairro: string;
 };
 
 export function LeadCaptureButton({
   imovel,
+  origem,
   rotulo = "Receber condições",
   className,
 }: {
   imovel: ImovelLead;
+  origem: string;
   rotulo?: string;
   className?: string;
 }) {
@@ -43,7 +46,12 @@ export function LeadCaptureButton({
         className="max-w-xl"
       >
         <div className="p-1">
-          <LeadForm compacto imovel={imovel} className="border-noite-700 sm:p-8" />
+          <LeadForm
+            compacto
+            imovel={imovel}
+            origem={origem}
+            className="border-noite-700 sm:p-8"
+          />
         </div>
       </Modal>
     </>

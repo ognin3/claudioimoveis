@@ -2,22 +2,25 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CHAVE_MARKETING, CHAVE_ATRIBUICAO, EVENTO_MARKETING, escolherMarketing, marketingAutorizado } from "@/lib/meta/consent";
+import { CHAVE_ATRIBUICAO, EVENTO_MARKETING, escolherMarketing, lerEscolha, marketingAutorizado, type EscolhaMarketing } from "@/lib/meta/consent";
+import { medirEvento, medirPagina, pararAnalytics } from "@/lib/google/analytics";
 import { limparAtribuicao, paginaSeguraParaPixel, referenciaSeguraParaPixel } from "@/lib/meta/attribution";
 import { buttonClasses } from "@/components/ui/Button";
 import "@/lib/meta/pixel";
 
+/** Aviso único de privacidade: controla o Pixel da Meta e o Google Analytics. */
 export function MetaPixel() {
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const pathname = usePathname();
   const pesquisa = useSearchParams().toString();
-  const [escolha, setEscolha] = useState<string | null>(null);
+  const [escolha, setEscolha] = useState<EscolhaMarketing | null>(null);
   const ultimaPaginaRastreada = useRef<string | null>(null);
 
   useEffect(() => {
     const atualizar = () => {
-      try { setEscolha(localStorage.getItem(CHAVE_MARKETING) ?? "unknown"); }
-      catch { setEscolha("denied"); }
+      // Também roda quando a escolha muda em outra aba.
+      if (!marketingAutorizado()) pararAnalytics();
+      setEscolha(lerEscolha());
     };
     atualizar();
     window.addEventListener(EVENTO_MARKETING, atualizar);
@@ -26,6 +29,23 @@ export function MetaPixel() {
       window.removeEventListener(EVENTO_MARKETING, atualizar);
       window.removeEventListener("storage", atualizar);
     };
+  }, []);
+
+  useEffect(() => {
+    if (escolha !== "granted") return;
+    // Na troca de página o título novo chega um instante depois do caminho.
+    const espera = setTimeout(medirPagina, 300);
+    return () => clearTimeout(espera);
+  }, [pathname, escolha]);
+
+  // Um só ouvinte para todos os botões de WhatsApp, marcados com data-whatsapp.
+  useEffect(() => {
+    const aoClicar = (evento: MouseEvent) => {
+      const link = evento.target instanceof Element ? evento.target.closest<HTMLElement>("a[data-whatsapp]") : null;
+      if (link) medirEvento("clique_whatsapp", { origem: link.dataset.whatsapp!, imovel: link.dataset.imovel });
+    };
+    document.addEventListener("click", aoClicar);
+    return () => document.removeEventListener("click", aoClicar);
   }, []);
 
   useEffect(() => {
@@ -77,10 +97,10 @@ export function MetaPixel() {
 
   return (
     <aside aria-label="Preferências de privacidade" className="container-site border-noite-700 border-t py-7 pb-24 text-sm text-noite-300 lg:flex lg:justify-between lg:items-center lg:gap-12 lg:pb-8">
-      <p>{escolha === null || escolha === "unknown" ? "Marketing opcional: autoriza a Meta a medir anúncios com cookies e dados de contato? Você pode solicitar contato sem autorizar." : `Marketing ${escolha === "granted" ? "autorizado" : "recusado"}. Altere sua escolha a qualquer momento.`} <a href="/privacidade" className="text-ouro-400 underline">Privacidade</a></p>
+      <p>{escolha === null || escolha === "unknown" ? "Opcional: autoriza cookies da Meta, para medir anúncios também com seus dados de contato, e do Google Analytics, para medir visitas e cliques? Você pode pedir contato sem autorizar." : `Medição ${escolha === "granted" ? "autorizada" : "recusada"}. Altere sua escolha a qualquer momento.`} <a href="/privacidade" className="text-ouro-400 underline">Privacidade</a></p>
       <div className="mt-3 flex flex-wrap gap-3 sm:shrink-0 lg:mt-0">
-        <button type="button" className={buttonClasses("outline", "sm")} onClick={() => escolherMarketing(true)}>Autorizar marketing</button>
-        <button type="button" className={buttonClasses("outline", "sm")} onClick={() => escolherMarketing(false)}>Recusar marketing</button>
+        <button type="button" className={buttonClasses("outline", "sm")} onClick={() => escolherMarketing(true)}>Autorizar medição</button>
+        <button type="button" className={buttonClasses("outline", "sm")} onClick={() => escolherMarketing(false)}>Recusar medição</button>
       </div>
     </aside>
   );

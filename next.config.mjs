@@ -4,11 +4,11 @@ const emDesenvolvimento = process.env.NODE_ENV === "development";
 
 const politicaDeConteudo = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${emDesenvolvimento ? " 'unsafe-eval'" : ""} https://connect.facebook.net`,
+  `script-src 'self' 'unsafe-inline'${emDesenvolvimento ? " 'unsafe-eval'" : ""} https://connect.facebook.net https://www.googletagmanager.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://cdn.sanity.io https://www.facebook.com https://*.facebook.com",
   "font-src 'self' data:",
-  `connect-src 'self'${emDesenvolvimento ? " ws:" : ""} https://*.sanity.io https://*.apicdn.sanity.io https://www.facebook.com https://connect.facebook.net`,
+  `connect-src 'self'${emDesenvolvimento ? " ws:" : ""} https://*.sanity.io https://*.apicdn.sanity.io https://www.facebook.com https://connect.facebook.net https://*.google-analytics.com https://*.analytics.google.com`,
   "frame-src https://www.google.com https://maps.google.com",
   "media-src 'self' https://cdn.sanity.io",
   "worker-src 'self' blob:",

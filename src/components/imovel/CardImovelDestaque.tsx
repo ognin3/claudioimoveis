@@ -73,8 +73,10 @@ export function CardImovelDestaque({ imovel }: { imovel: TipoCard }) {
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <LeadCaptureButton
+              origem="destaque"
               imovel={{
                 id: imovel.id,
+                slug: imovel.slug,
                 nome: imovel.nome,
                 bairro: imovel.regiao.nome,
               }}

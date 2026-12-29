@@ -73,6 +73,7 @@ export default async function PaginaContato() {
 
             <address className="mt-10 grid gap-3 not-italic">
               <a
+                data-whatsapp="contato"
                 href={linkWhatsApp()}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -110,7 +111,10 @@ export default async function PaginaContato() {
           </ScrollReveal>
 
           <ScrollReveal atraso={120} variante="escala">
-            <LeadForm className="bg-noite-950/95 shadow-[var(--shadow-lift)]" />
+            <LeadForm
+              origem="contato"
+              className="bg-noite-950/95 shadow-[var(--shadow-lift)]"
+            />
           </ScrollReveal>
         </div>
       </section>

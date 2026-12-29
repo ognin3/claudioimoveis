@@ -215,6 +215,7 @@ export default async function Home() {
             </ol>
             <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
               <a
+                data-whatsapp="home"
                 href={linkWhatsApp()}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -267,7 +268,7 @@ export default async function Home() {
               de financiamento para a sua renda.
             </p>
           </div>
-          <LeadForm className="bg-noite-950" />
+          <LeadForm origem="home" className="bg-noite-950" />
         </div>
       </section>
     </>

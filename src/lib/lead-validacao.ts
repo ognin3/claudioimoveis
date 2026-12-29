@@ -37,7 +37,7 @@ const esquema = z.object({
       "Digite um e-mail válido.",
     ),
   consentimento: z.literal("on", { error: "Autorize o contato para continuar." }),
-  marketing: z.enum(["granted-v1", "denied"]).catch("denied"),
+  marketing: z.enum(["granted-v2", "denied"]).catch("denied"),
   imovelId: z
     .string()
     .trim()

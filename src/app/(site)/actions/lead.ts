@@ -170,7 +170,7 @@ export async function cadastrarLead(
   const agora = new Date().toISOString();
   const eventId = randomUUID();
   const pagina = limparPagina(dados.pagina, site.url);
-  const marketingAutorizado = dados.marketing === "granted-v1";
+  const marketingAutorizado = dados.marketing === "granted-v2";
   const origem = { pagina, ...(marketingAutorizado ? limparAtribuicao(dados) : {}) };
 
   try {
@@ -185,7 +185,7 @@ export async function cadastrarLead(
       status: "novo",
       criadoEm: agora,
       consentidoEm: agora,
-      marketing: { autorizado: marketingAutorizado, versao: "v1", registradoEm: agora },
+      marketing: { autorizado: marketingAutorizado, versao: "v2", registradoEm: agora },
       eventId,
       origem,
     });
