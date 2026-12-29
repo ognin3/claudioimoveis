@@ -31,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: imovel._updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.8,
+      ...(imovel.capa ? { images: [imovel.capa] } : {}),
     })),
     ...regioes.map((regiao) => ({
       url: `${site.url}/imoveis/${regiao.slug}`,
