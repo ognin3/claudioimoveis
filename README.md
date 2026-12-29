@@ -175,8 +175,9 @@ TypeScript, ESLint e build completo.
 | `configuracoes` | hero, apresentação e foto do corretor                   |
 | `lead`          | contato privado, origem da campanha e etapa comercial   |
 
-Publicar ou editar conteúdo dispara `/api/revalidate`, que invalida apenas as tags
-necessárias. Não é preciso reconstruir todo o site.
+O conteúdo do Sanity se atualiza sozinho em cerca de 5 minutos, sem depender do webhook.
+Se configurado, publicar ou editar conteúdo dispara `/api/revalidate`, que invalida apenas
+as tags necessárias e torna a atualização imediata. Não é preciso reconstruir todo o site.
 
 ## Publicação
 
@@ -185,7 +186,8 @@ integração da Vercel gera o deploy. No ambiente final:
 
 1. Configure todas as variáveis em Production e Preview.
 2. Use o domínio definitivo em `NEXT_PUBLIC_SITE_URL`.
-3. Cadastre `https://SEU-DOMINIO/api/revalidate` como webhook no Sanity.
+3. Opcionalmente, cadastre `https://SEU-DOMINIO/api/revalidate` como webhook no Sanity
+   (atalho para atualização imediata; sem ele o conteúdo atualiza em cerca de 5 minutos).
 4. Valide Pixel e CAPI em Eventos de Teste antes de investir em mídia.
 5. Confira formulário, WhatsApp, sitemap, robots e logs após a promoção.
 
