@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { buscarRegiao, buscarRegioes } from "@/lib/sanity/fetch";
 import { ROTULOS_ZONA } from "@/lib/filtros";
 import { descreverQuartos } from "@/lib/utils";
+import { emLugar, preposicaoDe } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -27,8 +28,8 @@ export async function generateMetadata({
   const regiao = await buscarRegiao(slug);
   if (!regiao) return {};
 
-  const titulo = `Apartamentos à venda em ${regiao.nome}`;
-  const descricao = `Veja ${regiao.imoveis.length} ${regiao.imoveis.length === 1 ? "empreendimento" : "empreendimentos"} em ${regiao.nome}. Fotos, plantas e condições do Minha Casa Minha Vida com atendimento direto do corretor.`;
+  const titulo = `Apartamentos à venda ${emLugar(regiao.nome)}`;
+  const descricao = `Veja ${regiao.imoveis.length} ${regiao.imoveis.length === 1 ? "empreendimento" : "empreendimentos"} ${emLugar(regiao.nome)}. Fotos, plantas e condições do Minha Casa Minha Vida com atendimento direto do corretor.`;
 
   return {
     title: titulo,
@@ -63,7 +64,7 @@ export default async function PaginaRegiao({
   const zona = ROTULOS_ZONA[regiao.zona] ?? regiao.zona;
   const descricaoDireta =
     regiao.descricao ??
-    `${regiao.nome} tem opções de apartamentos e lançamentos na ${zona}. Compare fotos, plantas, número de quartos e estágio da obra antes de consultar as condições com o Cláudio.`;
+    `${regiao.nome} tem opções de apartamentos e lançamentos${zona === regiao.nome ? "" : ` ${emLugar(zona)}`}. Compare fotos, plantas, número de quartos e estágio da obra antes de consultar as condições com o Cláudio.`;
   const vista = vistasDoGuia
     .map((slug) => regiao.imoveis.find((item) => item.slug === slug))
     .find((item) => item?.capa?.url);
@@ -78,7 +79,7 @@ export default async function PaginaRegiao({
           "@graph": [
             {
               "@type": "CollectionPage",
-              name: `Apartamentos à venda em ${regiao.nome}`,
+              name: `Apartamentos à venda ${emLugar(regiao.nome)}`,
               url: `${site.url}/imoveis/${regiao.slug}`,
               description: descricaoDireta,
               mainEntity: {
@@ -158,7 +159,7 @@ export default async function PaginaRegiao({
               {zona}
             </p>
             <h1 className="titulo-interno mt-4">
-              <span>Apartamentos à venda em </span>
+              <span>Apartamentos à venda {preposicaoDe(regiao.nome)} </span>
               <em>{regiao.nome}</em>
             </h1>
             <p className="mt-5 font-sans text-sm font-medium text-white">
@@ -176,7 +177,7 @@ export default async function PaginaRegiao({
 
         <section className="pt-6 pb-16" aria-labelledby="imoveis-regiao">
           <h2 id="imoveis-regiao" className="sr-only">
-            Imóveis disponíveis em {regiao.nome}
+            Imóveis disponíveis {emLugar(regiao.nome)}
           </h2>
           {regiao.imoveis.length === 1 ? (
             <div className="mt-6">
@@ -201,7 +202,7 @@ export default async function PaginaRegiao({
                 id="sobre-regiao"
                 className="text-noite-50 text-[length:var(--text-h3)] font-semibold"
               >
-                Morar em {regiao.nome}
+                Morar {emLugar(regiao.nome)}
               </h2>
               <p className="text-noite-300 leading-relaxed">{descricaoDireta}</p>
             </div>
@@ -211,7 +212,7 @@ export default async function PaginaRegiao({
         <section className="border-noite-800 grid gap-10 border-t py-12 lg:grid-cols-[1fr_1fr]">
           <div>
             <h2 className="text-noite-50 text-[length:var(--text-h3)] font-semibold">
-              Dúvidas sobre imóveis em {regiao.nome}
+              Dúvidas sobre imóveis {emLugar(regiao.nome)}
             </h2>
             <div className="mt-6 space-y-3">
               {perguntas.map((item) => (
@@ -254,11 +255,11 @@ function resumirDescricao(descricao: string) {
 function criarPerguntas(nome: string, total: number, quartos: number[]) {
   return [
     {
-      pergunta: `Existem imóveis Minha Casa Minha Vida em ${nome}?`,
-      resposta: `A disponibilidade muda conforme o empreendimento e a análise de cada comprador. Esta página reúne ${total} ${total === 1 ? "opção publicada" : "opções publicadas"} em ${nome}; o Cláudio confirma quais unidades podem se enquadrar no programa no momento do atendimento.`,
+      pergunta: `Existem imóveis Minha Casa Minha Vida ${emLugar(nome)}?`,
+      resposta: `A disponibilidade muda conforme o empreendimento e a análise de cada comprador. Esta página reúne ${total} ${total === 1 ? "opção publicada" : "opções publicadas"} ${emLugar(nome)}; o Cláudio confirma quais unidades podem se enquadrar no programa no momento do atendimento.`,
     },
     {
-      pergunta: `Quais tipos de apartamento estão disponíveis em ${nome}?`,
+      pergunta: `Quais tipos de apartamento estão disponíveis ${emLugar(nome)}?`,
       resposta:
         quartos.length > 0
           ? `O catálogo atual possui ${descreverQuartos(quartos)}. Abra cada empreendimento para comparar fotos, plantas, área e lazer.`
