@@ -1,4 +1,5 @@
 import { buscarImoveis, buscarRegioes } from "@/lib/sanity/fetch";
+import { emLugar } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export async function GET() {
@@ -23,14 +24,14 @@ export async function GET() {
     "",
     ...regioes.map(
       (regiao) =>
-        `- [Apartamentos em ${regiao.nome}](${site.url}/imoveis/${regiao.slug}): ${regiao.total ?? 0} empreendimento${regiao.total === 1 ? "" : "s"} disponível${regiao.total === 1 ? "" : "is"}.`,
+        `- [Apartamentos ${emLugar(regiao.nome)}](${site.url}/imoveis/${regiao.slug}): ${regiao.total ?? 0} empreendimento${regiao.total === 1 ? "" : "s"} ${regiao.total === 1 ? "disponível" : "disponíveis"}.`,
     ),
     "",
     "## Empreendimentos",
     "",
     ...imoveis.map(
       (imovel) =>
-        `- [${imovel.nome}](${site.url}/imovel/${imovel.slug}): ${imovel.chamada ?? `apartamentos em ${imovel.regiao.nome}`}. Consulte condições e disponibilidade.`,
+        `- [${imovel.nome}](${site.url}/imovel/${imovel.slug}): ${imovel.chamada ?? `apartamentos ${emLugar(imovel.regiao.nome)}`}. Consulte condições e disponibilidade.`,
     ),
     "",
     "## Canais oficiais",

@@ -24,5 +24,6 @@ export function descreverQuartos(quartos: readonly number[]): string {
     .sort((a, b) => a - b)
     .map((q) => (q === 0 ? "Studio" : String(q)));
   const temApenasStudio = rotulos.length === 1 && rotulos[0] === "Studio";
-  return temApenasStudio ? "Studio" : `${listarEmPortugues(rotulos)} quartos`;
+  if (temApenasStudio) return "Studio";
+  return `${listarEmPortugues(rotulos)} ${rotulos.at(-1) === "1" ? "quarto" : "quartos"}`;
 }

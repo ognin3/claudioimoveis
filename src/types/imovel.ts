@@ -8,7 +8,7 @@ import type { StatusImovel } from "@/components/ui/Badge";
 
 /** Projeção exclusiva do sitemap; datas mantidas pelo Sanity. */
 export type DocumentosSitemap = {
-  imoveis: Array<{ slug: string; _updatedAt: string }>;
+  imoveis: Array<{ slug: string; _updatedAt: string; capa: string | null }>;
   regioes: Array<{ slug: string; _updatedAt: string }>;
 };
 

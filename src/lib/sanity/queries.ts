@@ -118,7 +118,8 @@ export const querySlugsImoveis = defineQuery(/* groq */ `
 export const queryDocumentosSitemap = defineQuery(/* groq */ `{
   "imoveis": *[_type == "imovel" && publicado == true] {
     "slug": slug.current,
-    _updatedAt
+    _updatedAt,
+    "capa": capa.asset->url
   },
   "regioes": *[_type == "regiao" && count(*[_type == "imovel" && publicado == true && regiao._ref == ^._id]) > 0] {
     "slug": slug.current,
