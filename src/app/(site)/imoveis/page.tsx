@@ -32,7 +32,8 @@ export const metadata: Metadata = {
  * request por clique.
  *
  * O <Suspense> e obrigatorio: o Catalogo usa `useSearchParams`, que conta como
- * dado de request sob Cache Components. Sem a fronteira, o build quebra.
+ * dado de request sob Cache Components. Sem a fronteira, o build quebra. O
+ * fallback e o proprio catalogo sem filtros, para o HTML ja sair com os imoveis.
  */
 export default async function PaginaImoveis() {
   const [imoveis, regioes, construtoras] = await Promise.all([
@@ -81,7 +82,11 @@ export default async function PaginaImoveis() {
       />
       <Suspense
         fallback={
-          <CatalogoVista imoveis={imoveis} regioes={regioes} construtoras={construtoras} />
+          <CatalogoVista
+            imoveis={imoveis}
+            regioes={regioes}
+            construtoras={construtoras}
+          />
         }
       >
         <Catalogo imoveis={imoveis} regioes={regioes} construtoras={construtoras} />
@@ -110,8 +115,7 @@ function ImoveisPorRegiao({
         Imóveis por região
       </h2>
       <p className="text-noite-300 mt-4 max-w-3xl text-base leading-relaxed">
-        Encontre apartamentos à venda no Rio de Janeiro, Niterói, São Gonçalo e Baixada
-        Fluminense. Filtre por bairro, quartos e situação da obra.
+        Todos os empreendimentos do catálogo, organizados por bairro ou cidade.
       </p>
       <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {regioes.map((regiao) => {
@@ -119,16 +123,21 @@ function ImoveisPorRegiao({
           return (
             <div key={regiao.slug}>
               <h3 className="text-noite-50 font-sans text-base font-semibold">
-                <Link href={`/imoveis/${regiao.slug}`} className="hover:text-ouro-300">
+                <Link
+                  href={`/imoveis/${regiao.slug}`}
+                  prefetch={false}
+                  className="hover:text-ouro-300 inline-block py-1.5"
+                >
                   {regiao.nome}
                 </Link>
               </h3>
-              <ul className="mt-2 space-y-1">
+              <ul className="mt-1">
                 {daRegiao.map((imovel) => (
                   <li key={imovel.id}>
                     <Link
                       href={`/imovel/${imovel.slug}`}
-                      className="text-noite-300 hover:text-ouro-300 text-sm"
+                      prefetch={false}
+                      className="text-noite-300 hover:text-ouro-300 inline-block py-1.5 text-sm"
                     >
                       {imovel.nome}
                     </Link>
