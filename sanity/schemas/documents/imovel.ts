@@ -1,3 +1,4 @@
+import { EditorImovel } from "../../imoveis/Editor";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 /**
@@ -21,10 +22,11 @@ export const imovel = defineType({
   name: "imovel",
   title: "Imóvel",
   type: "document",
+  components: { input: EditorImovel },
   groups: [
-    { name: "principal", title: "Principal", default: true },
+    { name: "principal", title: "Cadastro rápido", default: true },
     { name: "conteudo", title: "Textos" },
-    { name: "midia", title: "Fotos e plantas" },
+    { name: "midia", title: "Fotos" },
     { name: "tecnico", title: "Ficha técnica" },
     { name: "seo", title: "SEO" },
   ],
@@ -38,35 +40,17 @@ export const imovel = defineType({
       validation: (regra) => regra.required(),
     }),
     defineField({
-      name: "slug",
-      title: "Identificador na URL",
-      type: "slug",
-      group: "principal",
-      options: { source: "nome", maxLength: 80 },
-      description:
-        "Fica em claudiocorretor.com/imovel/<isto>. Evite mudar depois de publicado.",
-      validation: (regra) => regra.required(),
-    }),
-    defineField({
-      name: "publicado",
-      title: "Publicado no site",
-      type: "boolean",
-      group: "principal",
-      initialValue: false,
-      description: "Desligue quando o empreendimento esgotar. Ele sai do site na hora.",
-    }),
-    defineField({
       name: "destaque",
       title: "Destacar na home",
       type: "boolean",
-      group: "principal",
+      group: "tecnico",
       initialValue: false,
     }),
     defineField({
       name: "ordem",
       title: "Ordem de exibição",
       type: "number",
-      group: "principal",
+      group: "tecnico",
       description: "Menor aparece primeiro. Vazio vai para o fim.",
     }),
     defineField({
@@ -97,7 +81,7 @@ export const imovel = defineType({
       name: "locais",
       title: "Endereços",
       type: "array",
-      group: "principal",
+      group: "tecnico",
       of: [defineArrayMember({ type: "local" })],
       description:
         "O endereço do empreendimento e, quando houver, o do stand de vendas. " +
@@ -107,7 +91,7 @@ export const imovel = defineType({
       name: "coordenadas",
       title: "Ponto no mapa",
       type: "geopoint",
-      group: "principal",
+      group: "tecnico",
       description: "Onde o alfinete cai no mapa da página do imóvel.",
     }),
 
@@ -118,8 +102,9 @@ export const imovel = defineType({
       type: "string",
       group: "conteudo",
       description:
-        'Uma linha, aparece no card do catálogo. Ex.: "2 quartos com varanda e lazer completo".',
-      validation: (regra) => regra.max(90).warning("Acima de 90 quebra o card."),
+        "Resumo para a busca e o compartilhamento. Revise o texto gerado a partir da primeira planta.",
+      validation: (regra) =>
+        regra.max(90).warning("Prefira uma chamada de até 90 caracteres."),
     }),
     defineField({
       name: "descricao",
@@ -140,7 +125,7 @@ export const imovel = defineType({
       name: "diferenciais",
       title: "Itens de lazer e diferenciais",
       type: "array",
-      group: "conteudo",
+      group: ["principal", "conteudo"],
       of: [defineArrayMember({ type: "string" })],
       options: { layout: "tags" },
       description: 'Ex.: "Piscina", "Churrasqueira", "Pet place", "Coworking".',
@@ -160,9 +145,10 @@ export const imovel = defineType({
       name: "capa",
       title: "Foto de capa",
       type: "image",
-      group: "midia",
+      group: ["principal", "midia"],
       options: { hotspot: true },
-      description: "Aparece no card do catálogo e nos anúncios. Escolha a mais forte.",
+      description:
+        "Prefira uma foto horizontal e nítida. Marque o ponto de interesse para orientar o recorte dos anúncios.",
       fields: [
         defineField({
           name: "alt",
@@ -190,18 +176,38 @@ export const imovel = defineType({
       ],
       options: { layout: "grid" },
       description:
-        "Até 12 fotos. Acima disso a página fica pesada e ninguém rola até o fim.",
+        "Use até 12 fotos. Arraste para ordenar. Evite repetir a capa e mantenha as plantas em separado.",
       validation: (regra) => regra.max(12).warning("Acima de 12 fotos pesa a página."),
     }),
     defineField({
       name: "tipologias",
-      title: "Tipologias",
+      title: "Opções de apartamento",
       type: "array",
-      group: "midia",
+      group: ["principal", "midia"],
       of: [defineArrayMember({ type: "tipologia" })],
       description:
-        "Uma por opção de apartamento. É daqui que sai o filtro de quartos do catálogo.",
-      validation: (regra) => regra.min(1).error("Cadastre ao menos uma tipologia."),
+        "Inclua cada planta separadamente. Os quartos, a metragem e o nome da planta são usados no site e nos anúncios.",
+      validation: (regra) =>
+        regra.required().min(1).error("Adicione ao menos uma opção de apartamento."),
+    }),
+    defineField({
+      name: "slug",
+      title: "Identificador na URL",
+      type: "slug",
+      group: "principal",
+      options: { source: "nome", maxLength: 80 },
+      description:
+        "Use Completar link e textos ou clique em Gerar. Mantenha o link após publicar para preservar os anúncios.",
+      validation: (regra) => regra.required(),
+    }),
+    defineField({
+      name: "publicado",
+      title: "Exibir no site",
+      type: "boolean",
+      group: "principal",
+      initialValue: false,
+      description:
+        "Confira os dados, ative e clique em Publicar. Para tirar do catálogo, desative e publique a alteração.",
     }),
     defineField({
       name: "plantas",
