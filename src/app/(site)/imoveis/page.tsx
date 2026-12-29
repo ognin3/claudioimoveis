@@ -2,14 +2,10 @@ import "./catalogo.css";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { destaquesCatalogo } from "@/lib/destaques-catalogo";
-import { Panorama } from "@/components/ui/Panorama";
-import { Catalogo } from "@/components/catalogo/Catalogo";
-import { SkeletonCardImovel } from "@/components/ui/Skeleton";
+import { Catalogo, CatalogoVista } from "@/components/catalogo/Catalogo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buscarConstrutoras, buscarCatalogo, buscarRegioes } from "@/lib/sanity/fetch";
 import { site } from "@/lib/site";
-import type { CardImovel, RegiaoResumo } from "@/types/imovel";
 
 export const metadata: Metadata = {
   title: "Imóveis à venda no Rio de Janeiro",
@@ -85,88 +81,64 @@ export default async function PaginaImoveis() {
       />
       <Suspense
         fallback={
-          <EsqueletoCatalogo
-            foto={destaquesCatalogo(imoveis)[0]?.capa.url}
-            imoveis={imoveis}
-            regioes={regioes}
-          />
+          <CatalogoVista imoveis={imoveis} regioes={regioes} construtoras={construtoras} />
         }
       >
         <Catalogo imoveis={imoveis} regioes={regioes} construtoras={construtoras} />
       </Suspense>
+      <ImoveisPorRegiao imoveis={imoveis} regioes={regioes} />
     </>
   );
 }
 
-function EsqueletoCatalogo({
-  foto,
+function ImoveisPorRegiao({
   imoveis,
   regioes,
 }: {
-  foto?: string;
-  imoveis: CardImovel[];
-  regioes: RegiaoResumo[];
+  imoveis: Awaited<ReturnType<typeof buscarCatalogo>>;
+  regioes: Awaited<ReturnType<typeof buscarRegioes>>;
 }) {
   return (
-    <>
-      <header className="capa-interna vitrine-catalogo">
-        <Panorama foto={foto} prioridade />
-        <div className="container-site cena-catalogo">
-          <div>
-            <p className="eyebrow flex items-center gap-2">Apartamentos à venda</p>
-            <h1 className="titulo-interno">
-              Imóveis no <em>Rio e região</em>
-            </h1>
-          </div>
-        </div>
-      </header>
-      <div className="container-site catalogo-interno py-10">
-        <p className="text-noite-300 max-w-3xl text-base leading-relaxed">
-          Encontre apartamentos à venda no Rio de Janeiro, Niterói, São Gonçalo e
-          Baixada Fluminense. Filtre por bairro, quartos e situação da obra.
-        </p>
-        <nav aria-label="Regiões com imóveis" className="mt-6">
-          <h2 className="text-noite-50 text-lg font-semibold">Imóveis por região</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {regioes.map((regiao) => (
-              <li key={regiao.slug}>
-                <Link
-                  href={`/imoveis/${regiao.slug}`}
-                  className="border-noite-700 text-noite-200 hover:text-ouro-300 inline-block rounded-full border px-3 py-1 text-sm"
-                >
+    <section
+      aria-labelledby="imoveis-por-regiao"
+      className="container-site border-noite-800 mt-12 border-t py-12"
+    >
+      <h2
+        id="imoveis-por-regiao"
+        className="text-noite-50 text-[length:var(--text-h3)] font-semibold"
+      >
+        Imóveis por região
+      </h2>
+      <p className="text-noite-300 mt-4 max-w-3xl text-base leading-relaxed">
+        Encontre apartamentos à venda no Rio de Janeiro, Niterói, São Gonçalo e Baixada
+        Fluminense. Filtre por bairro, quartos e situação da obra.
+      </p>
+      <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {regioes.map((regiao) => {
+          const daRegiao = imoveis.filter((imovel) => imovel.regiao.slug === regiao.slug);
+          return (
+            <div key={regiao.slug}>
+              <h3 className="text-noite-50 font-sans text-base font-semibold">
+                <Link href={`/imoveis/${regiao.slug}`} className="hover:text-ouro-300">
                   {regiao.nome}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <section aria-labelledby="todos-imoveis" className="mt-8">
-          <h2 id="todos-imoveis" className="text-noite-50 text-lg font-semibold">
-            Todos os imóveis
-          </h2>
-          <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-            {imoveis.map((imovel) => (
-              <li key={imovel.id}>
-                <Link
-                  href={`/imovel/${imovel.slug}`}
-                  className="text-noite-200 hover:text-ouro-300 text-sm"
-                >
-                  {imovel.nome}{" "}
-                  <span className="text-noite-400">— {imovel.regiao.nome}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <div
-          aria-hidden
-          className="mt-24 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {[1, 2, 3].map((i) => (
-            <SkeletonCardImovel key={i} />
-          ))}
-        </div>
+              </h3>
+              <ul className="mt-2 space-y-1">
+                {daRegiao.map((imovel) => (
+                  <li key={imovel.id}>
+                    <Link
+                      href={`/imovel/${imovel.slug}`}
+                      className="text-noite-300 hover:text-ouro-300 text-sm"
+                    >
+                      {imovel.nome}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
       </div>
-    </>
+    </section>
   );
 }

@@ -55,17 +55,25 @@ const OPCOES_ORDEM = [
   { valor: "az", rotulo: "Nome (A a Z)" },
 ] as const;
 
-export function Catalogo({
-  imoveis,
-  regioes,
-  construtoras,
-}: {
+type PropsCatalogo = {
   imoveis: TipoCard[];
   regioes: RegiaoResumo[];
   construtoras: ConstrutoraResumo[];
-}) {
+};
+
+export function Catalogo(props: PropsCatalogo) {
   const params = useSearchParams();
-  const filtros = useMemo(() => lerFiltros(new URLSearchParams(params)), [params]);
+  return <CatalogoVista {...props} parametros={params.toString()} />;
+}
+
+export function CatalogoVista({
+  imoveis,
+  regioes,
+  construtoras,
+  parametros = "",
+}: PropsCatalogo & { parametros?: string }) {
+  const params = useMemo(() => new URLSearchParams(parametros), [parametros]);
+  const filtros = useMemo(() => lerFiltros(params), [params]);
   const ordem = (params.get("ordem") ?? "destaque") as Ordenacao;
 
   const termo = params.get("q") ?? "";
