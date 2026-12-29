@@ -16,7 +16,7 @@ Objetivo primário: **converter tráfego pago do Meta em leads no WhatsApp.**
 | ------------ | --------------------------------------------------------------------------- |
 | Nome do site | Cláudio Corretor                                                            |
 | CRECI        | 103666 — **obrigatório no rodapé de todas as páginas**                      |
-| E-mail       | claudioshema2009@gmail.com                                                  |
+| E-mail       | contato@claudioimoveis.com                                                  |
 | Instagram    | https://www.instagram.com/claudio_corretordeimoveis                         |
 | WhatsApp     | +55 21 97685-2128 → `5521976852128` (formato wa.me)                         |
 | Praça        | Rio de Janeiro / Baixada / Niterói / São Gonçalo                            |
@@ -387,7 +387,6 @@ Atualizado em **22/08/2026**.
 3. Configurar domínio verificado no Meta antes de investir verba relevante.
 4. Configurar Resend (`RESEND_API_KEY` e `RESEND_FROM_EMAIL`) ou aceitar leads apenas no
    Studio + WhatsApp.
-5. Confirmar com o cliente o e-mail `claudioshema2009@gmail.com` e a autorização de uso das
-   marcas/fotos das construtoras.
+5. Confirmar com o cliente a autorização de uso das marcas/fotos das construtoras.
 6. Criar `LEAD_SECURITY_SECRET` longo e aleatório na Vercel. Enquanto ausente, o servidor
    usa `SANITY_REVALIDATE_SECRET` como fallback seguro, mas segredos separados são preferíveis.
