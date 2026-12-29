@@ -2,13 +2,12 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CHAVE_ATRIBUICAO, EVENTO_MARKETING, escolherMarketing, lerEscolha, marketingAutorizado, type EscolhaMarketing } from "@/lib/meta/consent";
+import { CHAVE_ATRIBUICAO, EVENTO_MARKETING, lerEscolha, marketingAutorizado, type EscolhaMarketing } from "@/lib/meta/consent";
 import { medirEvento, medirPagina, pararAnalytics } from "@/lib/google/analytics";
 import { limparAtribuicao, paginaSeguraParaPixel, referenciaSeguraParaPixel } from "@/lib/meta/attribution";
-import { buttonClasses } from "@/components/ui/Button";
 import "@/lib/meta/pixel";
 
-/** Aviso único de privacidade: controla o Pixel da Meta e o Google Analytics. */
+/** Liga o Pixel da Meta e o Google Analytics conforme a escolha feita em AvisoMedicao. */
 export function MetaPixel() {
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const pathname = usePathname();
@@ -95,13 +94,5 @@ export function MetaPixel() {
     }
   }, [pathname, pesquisa, escolha, pixelId]);
 
-  return (
-    <aside aria-label="Preferências de privacidade" className="container-site border-noite-700 border-t py-7 pb-24 text-sm text-noite-300 lg:flex lg:justify-between lg:items-center lg:gap-12 lg:pb-8">
-      <p>{escolha === null || escolha === "unknown" ? "Opcional: autoriza cookies da Meta, para medir anúncios também com seus dados de contato, e do Google Analytics, para medir visitas e cliques? Você pode pedir contato sem autorizar." : `Medição ${escolha === "granted" ? "autorizada" : "recusada"}. Altere sua escolha a qualquer momento.`} <a href="/privacidade" className="text-ouro-400 underline">Privacidade</a></p>
-      <div className="mt-3 flex flex-wrap gap-3 sm:shrink-0 lg:mt-0">
-        <button type="button" className={buttonClasses("outline", "sm")} onClick={() => escolherMarketing(true)}>Autorizar medição</button>
-        <button type="button" className={buttonClasses("outline", "sm")} onClick={() => escolherMarketing(false)}>Recusar medição</button>
-      </div>
-    </aside>
-  );
+  return null;
 }
