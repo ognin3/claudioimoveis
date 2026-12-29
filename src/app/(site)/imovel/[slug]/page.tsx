@@ -17,7 +17,13 @@ import { PlantaAmpliavel } from "@/components/imovel/PlantaAmpliavel";
 import { LocalizacaoImovel } from "@/components/imovel/LocalizacaoImovel";
 import { buscarImovel, buscarSlugsImoveis } from "@/lib/sanity/fetch";
 import { descreverQuartos } from "@/lib/utils";
-import { descricaoDoImovel, emLugar, tituloDoImovel } from "@/lib/seo";
+import {
+  descricaoDoImovel,
+  emLugar,
+  jsonLdPerguntas,
+  perguntasDoImovel,
+  tituloDoImovel,
+} from "@/lib/seo";
 import { site } from "@/lib/site";
 import type { PortableTextBlock } from "next-sanity";
 
@@ -65,6 +71,11 @@ export default async function PaginaImovel({
   const imovel = await buscarImovel(slug);
   if (!imovel) notFound();
 
+  const perguntas = perguntasDoImovel(
+    imovel,
+    rotuloStatus[imovel.status],
+    site.whatsappExibicao,
+  );
   const ficha = imovel.fichaTecnica;
   const linhasFicha = [
     ficha?.totalUnidades && ["Unidades", String(ficha.totalUnidades)],
@@ -130,6 +141,9 @@ export default async function PaginaImovel({
             },
           ],
         }}
+      />
+      <JsonLd
+        dados={{ "@context": "https://schema.org", ...jsonLdPerguntas(perguntas) }}
       />
       <div className="container-site pt-7 sm:pt-9">
         <nav
@@ -346,6 +360,30 @@ export default async function PaginaImovel({
             nome={imovel.nome}
             regiao={imovel.regiao.nome}
           />
+
+          <section className="mt-12" aria-labelledby="perguntas-imovel">
+            <h2
+              id="perguntas-imovel"
+              className="text-noite-50 text-[length:var(--text-h3)] font-semibold"
+            >
+              Perguntas frequentes
+            </h2>
+            <div className="mt-4 space-y-3">
+              {perguntas.map((item) => (
+                <details
+                  key={item.pergunta}
+                  className="border-noite-800 bg-noite-900 rounded-[length:var(--radius-card)] border px-5 py-4"
+                >
+                  <summary className="text-noite-100 cursor-pointer font-sans font-semibold">
+                    {item.pergunta}
+                  </summary>
+                  <p className="text-noite-400 mt-3 text-sm leading-relaxed">
+                    {item.resposta}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
 
           {imovel.textoLegal && (
             <div data-nosnippet>
