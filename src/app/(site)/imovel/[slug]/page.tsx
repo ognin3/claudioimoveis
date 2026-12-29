@@ -17,6 +17,7 @@ import { PlantaAmpliavel } from "@/components/imovel/PlantaAmpliavel";
 import { LocalizacaoImovel } from "@/components/imovel/LocalizacaoImovel";
 import { buscarImovel, buscarSlugsImoveis } from "@/lib/sanity/fetch";
 import { descreverQuartos } from "@/lib/utils";
+import { descricaoDoImovel, emLugar, tituloDoImovel } from "@/lib/seo";
 import { site } from "@/lib/site";
 import type { PortableTextBlock } from "next-sanity";
 
@@ -35,11 +36,8 @@ export async function generateMetadata({
   const imovel = await buscarImovel(slug);
   if (!imovel) return {};
 
-  const titulo = imovel.seo?.titulo ?? `${imovel.nome} em ${imovel.regiao.nome}`;
-  const descricao =
-    imovel.seo?.descricao ??
-    imovel.chamada ??
-    `${descreverQuartos(imovel.quartos)} em ${imovel.regiao.nome}. ${site.descricaoCurta}`;
+  const titulo = tituloDoImovel(imovel, site.nome);
+  const descricao = descricaoDoImovel(imovel, rotuloStatus[imovel.status]);
   const imagem = imovel.seo?.imagem?.url ?? imovel.capa.url;
 
   return {
@@ -88,7 +86,7 @@ export default async function PaginaImovel({
           image: [imovel.capa.url, ...(imovel.galeria ?? []).map((foto) => foto.url)],
           description:
             imovel.chamada ??
-            `${descreverQuartos(imovel.quartos)} em ${imovel.regiao.nome}`,
+            `${descreverQuartos(imovel.quartos)} ${emLugar(imovel.regiao.nome)}`,
           address: {
             "@type": "PostalAddress",
             streetAddress:
@@ -350,9 +348,11 @@ export default async function PaginaImovel({
           />
 
           {imovel.textoLegal && (
-            <p className="text-noite-400 border-noite-800 mt-12 border-t pt-6 text-xs leading-relaxed">
-              {imovel.textoLegal}
-            </p>
+            <div data-nosnippet>
+              <p className="text-noite-400 border-noite-800 mt-12 border-t pt-6 text-xs leading-relaxed">
+                {imovel.textoLegal}
+              </p>
+            </div>
           )}
         </div>
 
@@ -389,7 +389,7 @@ export default async function PaginaImovel({
       {imovel.relacionados.length > 0 && (
         <section className="container-site mt-20">
           <h2 className="text-noite-50 text-[length:var(--text-h3)] font-semibold">
-            Outros imóveis em {imovel.regiao.nome}
+            Outros imóveis {emLugar(imovel.regiao.nome)}
           </h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {imovel.relacionados.map((r) => (
