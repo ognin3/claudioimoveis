@@ -79,6 +79,7 @@ export default async function PaginaSobre() {
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <a
+                data-whatsapp="sobre"
                 href={linkWhatsApp()}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -167,6 +168,7 @@ export default async function PaginaSobre() {
             atendimento é gratuito para quem compra.
           </p>
           <a
+            data-whatsapp="sobre"
             href={linkWhatsApp()}
             target="_blank"
             rel="noopener noreferrer"

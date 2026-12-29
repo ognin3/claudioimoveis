@@ -36,7 +36,7 @@ async function ConteudoObrigado() {
           <p className="text-noite-300 mx-auto mt-4 max-w-lg leading-relaxed">
             Encontre seu imóvel ou entre em contato para receber mais informações.
           </p>
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonClasses("whatsapp", "lg", "mt-8 w-full sm:w-auto")}>
+          <a data-whatsapp="obrigado" href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonClasses("whatsapp", "lg", "mt-8 w-full sm:w-auto")}>
             <IconeWhatsApp className="size-5" /> Conversar no WhatsApp
           </a>
           <div className="mt-6"><Link href="/imoveis" className="text-ouro-400 font-sans text-sm underline">Ver imóveis</Link></div>
@@ -60,7 +60,7 @@ async function ConteudoObrigado() {
           disponibilidade.
         </p>
         <a
-          href={whatsapp}
+          data-whatsapp="obrigado" href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonClasses("whatsapp", "lg", "mt-8 w-full sm:w-auto")}

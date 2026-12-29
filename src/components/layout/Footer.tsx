@@ -50,6 +50,7 @@ export async function Footer() {
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a
+                  data-whatsapp="rodape"
                   href={linkWhatsApp()}
                   target="_blank"
                   rel="noopener noreferrer"
