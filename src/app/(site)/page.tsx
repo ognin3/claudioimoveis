@@ -22,7 +22,7 @@ import {
   buscarRegioes,
 } from "@/lib/sanity/fetch";
 import { linkWhatsApp } from "@/lib/whatsapp";
-import { site } from "@/lib/site";
+import { idCorretor, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -101,6 +101,7 @@ export default async function Home() {
             },
             {
               "@type": "RealEstateAgent",
+              "@id": idCorretor,
               name: site.nome,
               url: site.url,
               description: site.bio,

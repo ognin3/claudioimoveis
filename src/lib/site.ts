@@ -36,6 +36,9 @@ export const site = {
   regiao: "Rio de Janeiro",
 } as const;
 
+/** Identifica o corretor no JSON-LD. A home descreve; as outras paginas apontam. */
+export const idCorretor = `${site.url}/#corretor`;
+
 /** Construtoras representadas. `slug` casa com o document `construtora` do Sanity. */
 export const construtoras = [
   { slug: "cury", nome: "Cury" },

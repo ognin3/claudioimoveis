@@ -7,7 +7,8 @@ import { ArrowRight, BadgeCheck } from "lucide-react";
 import { buttonClasses } from "@/components/ui/Button";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { buscarConfiguracoes, buscarImoveis } from "@/lib/sanity/fetch";
-import { site } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { idCorretor, site } from "@/lib/site";
 import { linkWhatsApp } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
@@ -38,6 +39,32 @@ export default async function PaginaSobre() {
 
   return (
     <>
+      <JsonLd
+        dados={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "AboutPage",
+              name: "Sobre o Cláudio",
+              url: `${site.url}/sobre`,
+              inLanguage: "pt-BR",
+              mainEntity: { "@id": idCorretor },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Início", item: site.url },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Sobre o Cláudio",
+                  item: `${site.url}/sobre`,
+                },
+              ],
+            },
+          ],
+        }}
+      />
       <section className="perfil relative isolate overflow-hidden py-14 sm:py-20">
         <div className="container-site grid items-center gap-12 lg:grid-cols-[1.1fr_0.72fr] lg:gap-20">
           <ScrollReveal variante="esquerda">
