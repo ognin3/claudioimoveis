@@ -7,7 +7,7 @@ correções de segurança.
 
 ## Como reportar
 
-Envie o relato de forma privada para `claudioshema2009@gmail.com` com:
+Envie o relato de forma privada para `contato@claudioimoveis.com` com:
 
 - resumo do problema;
 - rota ou componente afetado;
