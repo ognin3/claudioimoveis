@@ -74,7 +74,9 @@ facilita auditoria e mantém as projeções consistentes.
 ### Cache e revalidação
 
 As funções em `src/lib/sanity/fetch.ts` usam Cache Components, `cacheLife` e `cacheTag`.
-Quando um documento muda, o webhook assinado em `/api/revalidate` identifica o tipo e
+O conteúdo se atualiza sozinho em cerca de 5 minutos: na primeira visita depois disso, o
+resultado é refeito em segundo plano. O webhook assinado em `/api/revalidate`, se
+configurado, é um atalho opcional que torna a atualização imediata: identifica o tipo e
 invalida as tags correspondentes. O próximo acesso recebe o conteúdo atualizado sem limpar
 todo o cache.
 

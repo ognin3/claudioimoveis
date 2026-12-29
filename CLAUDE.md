@@ -64,9 +64,11 @@ O que já foi apurado e vale como decisão:
 - **Cache Components está ligado** (`cacheComponents: true` em `next.config.ts`).
   O modelo é `use cache` + `cacheLife()` + `cacheTag()`, com **PPR por padrão**.
   Isso substitui o plano original de ISR/`revalidatePath`.
-- Toda query do Sanity leva `'use cache'` + `cacheTag(...)`. O webhook do Studio cai num
-  **Route Handler**, e ali o certo é **`revalidateTag`** — `updateTag` só funciona dentro de
-  Server Action e lançaria erro. `revalidatePath` não se usa: tag é mais preciso.
+- Toda query do Sanity leva `'use cache'` + `cacheTag(...)` e um `cacheLife` de 5 minutos
+  (`VIDA_DO_CONTEUDO`), então o conteúdo se atualiza sozinho sem depender do webhook. O
+  webhook do Studio, se configurado, é só um atalho opcional: cai num **Route Handler**, e
+  ali o certo é **`revalidateTag`** — `updateTag` só funciona dentro de Server Action e
+  lançaria erro. `revalidatePath` não se usa: tag é mais preciso.
 - Qualquer componente que leia `cookies`, `headers`, `searchParams` ou `params` sem
   `generateStaticParams` **precisa** estar dentro de `<Suspense>`, senão o build quebra com
   `Uncached data was accessed outside of <Suspense>`.
