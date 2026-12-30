@@ -17,7 +17,7 @@ Objetivo primário: **converter tráfego pago do Meta em leads no WhatsApp.**
 | Nome do site | Cláudio Corretor                                                            |
 | CRECI        | 103666 — **obrigatório no rodapé de todas as páginas**                      |
 | E-mail       | contato@claudioimoveis.com                                                  |
-| Instagram    | https://www.instagram.com/claudio_corretordeimoveis                         |
+| Instagram    | https://www.instagram.com/corretorclaudiorodrigues                          |
 | WhatsApp     | +55 21 97685-2128 → `5521976852128` (formato wa.me)                         |
 | Praça        | Rio de Janeiro / Baixada / Niterói / São Gonçalo                            |
 | Construtoras | Cury · JV (Jerônimo da Veiga) · Direcional · Construtora Você RJ · Rebouças |

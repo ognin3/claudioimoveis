@@ -9,8 +9,8 @@ export const site = {
   /** Obrigatorio no rodape de todas as paginas por exigencia do CRECI. */
   creci: "CRECI 103666",
   email: "contato@claudioimoveis.com",
-  instagram: "https://www.instagram.com/claudio_corretordeimoveis",
-  instagramHandle: "@claudio_corretordeimoveis",
+  instagram: "https://www.instagram.com/corretorclaudiorodrigues",
+  instagramHandle: "@corretorclaudiorodrigues",
 
   /** Somente digitos, formato aceito pelo wa.me. */
   whatsapp: "5521976852128",
